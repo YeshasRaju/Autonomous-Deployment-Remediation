@@ -1,0 +1,308 @@
+"""Scoped MCP tools for the payment-service Kubernetes workload."""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import subprocess
+from datetime import datetime, timedelta, timezone
+from typing import Any, Callable
+
+import requests
+from mcp.server.fastmcp import FastMCP
+
+
+ALLOWED_SERVICES = {"payment-service"}
+DEFAULT_PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://127.0.0.1:9090")
+DEFAULT_LOKI_URL = os.getenv("LOKI_URL", "http://127.0.0.1:3100")
+DEFAULT_ROLLOUT_TIMEOUT = int(os.getenv("ROLLOUT_TIMEOUT_SECONDS", "180"))
+MAX_SCALE_REPLICAS = 10
+
+mcp = FastMCP("deployment-remediation")
+
+
+class ToolError(RuntimeError):
+    """An external dependency or safety check prevented a tool action."""
+
+
+def validate_service(service: str) -> None:
+    if service not in ALLOWED_SERVICES:
+        allowed = ", ".join(sorted(ALLOWED_SERVICES))
+        raise ToolError(f"service {service!r} is not allowed; allowed services: {allowed}")
+
+
+def kubectl(*args: str) -> str:
+    result = subprocess.run(
+        ["kubectl", *args], check=False, capture_output=True, text=True
+    )
+    if result.returncode:
+        detail = result.stderr.strip() or result.stdout.strip()
+        raise ToolError(f"kubectl {' '.join(args)} failed: {detail}")
+    return result.stdout
+
+
+def query_prometheus(query: str) -> list[dict[str, Any]]:
+    try:
+        response = requests.get(
+            f"{DEFAULT_PROMETHEUS_URL.rstrip('/')}/api/v1/query",
+            params={"query": query}, timeout=10
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except (requests.RequestException, ValueError) as error:
+        raise ToolError(f"Prometheus query failed: {error}") from error
+    if payload.get("status") != "success":
+        raise ToolError(f"Prometheus query was not successful: {payload}")
+    return payload.get("data", {}).get("result", [])
+
+
+def scalar_result(results: list[dict[str, Any]]) -> float | None:
+    if not results:
+        return None
+    try:
+        value = float(results[0]["value"][1])
+    except (KeyError, IndexError, TypeError, ValueError) as error:
+        raise ToolError(f"unexpected Prometheus result: {results[0]}") from error
+    return value if math.isfinite(value) else None
+
+
+def parse_timestamp(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def pod_payload(service: str) -> dict[str, Any]:
+    return json.loads(kubectl("get", "pods", "-l", f"app={service}", "-o", "json"))
+
+
+def wait_for_rollout(service: str) -> None:
+    kubectl(
+        "rollout", "status", f"deployment/{service}",
+        f"--timeout={DEFAULT_ROLLOUT_TIMEOUT}s"
+    )
+
+
+def current_revision(service: str) -> int:
+    revision = kubectl(
+        "get", "deployment", service, "-o",
+        "jsonpath={.metadata.annotations.deployment\\.kubernetes\\.io/revision}",
+    ).strip()
+    try:
+        return int(revision)
+    except ValueError as error:
+        raise ToolError(f"could not read {service} deployment revision: {revision!r}") from error
+
+
+def action_result(action: str, operation: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+    try:
+        return {"success": True, "action": action, **operation()}
+    except ToolError as error:
+        return {"success": False, "action": action, "error": str(error)}
+
+
+@mcp.tool()
+def get_service_metrics(service: str, window_minutes: int = 5) -> dict[str, Any]:
+    """Return error rate and latency metrics for an approved service."""
+    validate_service(service)
+    if window_minutes < 1:
+        raise ToolError("window_minutes must be at least 1")
+    metric = "payment_service_requests_total"
+    window = f"{window_minutes}m"
+    error_query = (
+        f'sum(rate({metric}{{status="500"}}[{window}])) '
+        f"/ sum(rate({metric}[{window}]))"
+    )
+    p95_query = (
+        "histogram_quantile(0.95, "
+        f"sum by (le) (rate(payment_service_request_duration_seconds_bucket[{window}]))"
+        ")"
+    )
+    avg_query = (
+        f"sum(rate(payment_service_request_duration_seconds_sum[{window}])) "
+        f"/ sum(rate(payment_service_request_duration_seconds_count[{window}]))"
+    )
+    error_rate = scalar_result(query_prometheus(error_query))
+    p95_seconds = scalar_result(query_prometheus(p95_query))
+    avg_seconds = scalar_result(query_prometheus(avg_query))
+    return {
+        "service": service,
+        "window_minutes": window_minutes,
+        "error_rate": error_rate or 0.0,
+        "error_rate_percent": (error_rate or 0.0) * 100,
+        "p95_latency_seconds": p95_seconds,
+        "avg_latency_seconds": avg_seconds,
+        "no_data": error_rate is None,
+    }
+
+
+@mcp.tool()
+def get_recent_logs(service: str, minutes: int = 5, filter: str | None = None) -> list[str]:
+    """Return recent Loki log lines, optionally matching a LogQL text filter."""
+    validate_service(service)
+    if minutes < 1:
+        raise ToolError("minutes must be at least 1")
+    query = f'{{app="{service}"}}'
+    if filter:
+        query += f" |= {json.dumps(filter)}"
+    end = datetime.now(timezone.utc)
+    params = {
+        "query": query,
+        "start": str(int((end - timedelta(minutes=minutes)).timestamp() * 1_000_000_000)),
+        "end": str(int(end.timestamp() * 1_000_000_000)),
+        "limit": "500",
+        "direction": "forward",
+    }
+    try:
+        response = requests.get(
+            f"{DEFAULT_LOKI_URL.rstrip('/')}/loki/api/v1/query_range",
+            params=params, timeout=10
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except (requests.RequestException, ValueError) as error:
+        raise ToolError(f"Loki query failed: {error}") from error
+    if payload.get("status") != "success":
+        raise ToolError(f"Loki query was not successful: {payload}")
+    lines: list[str] = []
+    for stream in payload.get("data", {}).get("result", []):
+        lines.extend(value[1] for value in stream.get("values", []) if len(value) > 1)
+    return lines
+
+
+@mcp.tool()
+def get_recent_deployments(service: str, window_minutes: int = 10) -> dict[str, Any]:
+    """Detect a recent rollout from pod and ReplicaSet creation timestamps."""
+    validate_service(service)
+    if window_minutes < 1:
+        raise ToolError("window_minutes must be at least 1")
+    cutoff = datetime.now(timezone.utc) - timedelta(minutes=window_minutes)
+    pods = pod_payload(service).get("items", [])
+    recent_pods = [
+        pod for pod in pods
+        if pod.get("metadata", {}).get("creationTimestamp")
+        and parse_timestamp(pod["metadata"]["creationTimestamp"]) >= cutoff
+    ]
+    if not recent_pods:
+        return {"service": service, "rollout_happened": False, "window_minutes": window_minutes}
+    newest = max(recent_pods, key=lambda pod: pod["metadata"]["creationTimestamp"])
+    rollout_time = parse_timestamp(newest["metadata"]["creationTimestamp"])
+    revision = None
+    for owner in newest.get("metadata", {}).get("ownerReferences", []):
+        if owner.get("kind") == "ReplicaSet":
+            rs = json.loads(kubectl("get", "rs", owner["name"], "-o", "json"))
+            revision = rs.get("metadata", {}).get("annotations", {}).get(
+                "deployment.kubernetes.io/revision"
+            )
+            break
+    previous_revision = None
+    replica_sets = json.loads(
+        kubectl("get", "rs", "-l", f"app={service}", "-o", "json")
+    ).get("items", [])
+    revisions = sorted(
+        {
+            int(rs["metadata"]["annotations"]["deployment.kubernetes.io/revision"])
+            for rs in replica_sets
+            if rs.get("metadata", {}).get("annotations", {}).get(
+                "deployment.kubernetes.io/revision"
+            )
+        },
+        reverse=True,
+    )
+    if revision is not None:
+        previous = [item for item in revisions if item < int(revision)]
+        previous_revision = previous[0] if previous else None
+    return {
+        "service": service,
+        "rollout_happened": True,
+        "rollout_time": rollout_time.isoformat(),
+        "revision": int(revision) if revision is not None else None,
+        "previous_revision": previous_revision,
+        "window_minutes": window_minutes,
+    }
+
+
+@mcp.tool()
+def get_pod_status(service: str) -> list[dict[str, Any]]:
+    """Return bounded status information for each approved service pod."""
+    validate_service(service)
+    statuses = []
+    for pod in pod_payload(service).get("items", []):
+        metadata = pod.get("metadata", {})
+        status = pod.get("status", {})
+        containers = status.get("containerStatuses", [])
+        statuses.append({
+            "name": metadata.get("name"),
+            "status": status.get("phase"),
+            "restart_count": sum(container.get("restartCount", 0) for container in containers),
+            "ready": bool(containers) and all(container.get("ready", False) for container in containers),
+        })
+    return statuses
+
+
+@mcp.tool()
+def get_similar_incidents(service: str) -> list[Any]:
+    """Stub until PostgreSQL-backed incident history exists."""
+    validate_service(service)
+    # This will query PostgreSQL once incident history exists.
+    return []
+
+
+@mcp.tool()
+def rollback_deployment(service: str, to_revision: int | None = None) -> dict[str, Any]:
+    """Rollback an approved deployment to an explicit or immediately prior revision."""
+    validate_service(service)
+
+    def rollback() -> dict[str, Any]:
+        target = to_revision if to_revision is not None else current_revision(service) - 1
+        if target < 1:
+            raise ToolError(f"invalid rollback target revision: {target}")
+        kubectl("rollout", "undo", f"deployment/{service}", f"--to-revision={target}")
+        wait_for_rollout(service)
+        return {"service": service, "revision": target}
+
+    return action_result("rollback_deployment", rollback)
+
+
+@mcp.tool()
+def restart_workload(service: str) -> dict[str, Any]:
+    """Perform and mechanically verify a rolling restart."""
+    validate_service(service)
+    def restart() -> dict[str, Any]:
+        kubectl("rollout", "restart", f"deployment/{service}")
+        wait_for_rollout(service)
+        return {"service": service}
+    return action_result("restart_workload", restart)
+
+
+@mcp.tool()
+def scale_workload(service: str, replicas: int) -> dict[str, Any]:
+    """Scale an approved deployment, allowing only 1 through 10 replicas."""
+    validate_service(service)
+    if replicas < 1 or replicas > MAX_SCALE_REPLICAS:
+        return {
+            "success": False, "action": "scale_workload", "service": service,
+            "error": f"replicas must be between 1 and {MAX_SCALE_REPLICAS}; got {replicas}",
+        }
+
+    def scale() -> dict[str, Any]:
+        kubectl("scale", f"deployment/{service}", f"--replicas={replicas}")
+        kubectl(
+            "wait", f"--for=jsonpath={{.status.readyReplicas}}={replicas}",
+            f"deployment/{service}", f"--timeout={DEFAULT_ROLLOUT_TIMEOUT}s"
+        )
+        return {"service": service, "replicas": replicas}
+    return action_result("scale_workload", scale)
+
+
+@mcp.tool()
+def pause_rollout(service: str) -> dict[str, Any]:
+    """Pause an approved deployment rollout."""
+    validate_service(service)
+    def pause() -> dict[str, Any]:
+        kubectl("rollout", "pause", f"deployment/{service}")
+        return {"service": service}
+    return action_result("pause_rollout", pause)
+
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")
