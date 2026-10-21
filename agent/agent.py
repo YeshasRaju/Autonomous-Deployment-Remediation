@@ -20,6 +20,7 @@ from mcp.client.stdio import stdio_client
 
 MODEL = os.getenv("OLLAMA_MODEL", "qwen3:8b")
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434/api/chat")
+OLLAMA_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "120"))
 SERVER = Path(__file__).resolve().parents[1] / "mcp-server" / "server.py"
 MAX_TURNS = 6
 REMEDIATION_TOOLS = {
@@ -31,7 +32,7 @@ REMEDIATION_TOOLS = {
 CORE_EVIDENCE = {
     "metrics": {"service": "payment-service", "window_minutes": 5},
     "deployments": {"service": "payment-service", "window_minutes": 10},
-    "logs": {"service": "payment-service", "minutes": 5, "filter": "error"},
+    "logs": {"service": "payment-service", "minutes": 5},
 }
 
 DECISION_SCHEMA: dict[str, Any] = {
@@ -57,13 +58,13 @@ DECISION_SCHEMA: dict[str, Any] = {
 
 SYSTEM_PROMPT = """You are a risk-aware Kubernetes deployment remediation agent.
 
-The service under investigation is payment-service. You have authority over payment-service only; this is also enforced by the MCP server. You may use only the nine MCP tools supplied to you. Never request raw kubectl, raw Prometheus, raw Loki, or any other tool.
+The service under investigation is payment-service. You have authority over payment-service only; this is also enforced by the MCP server. You may use only the ten MCP tools supplied to you. Never request raw kubectl, raw Prometheus, raw Loki, or any other tool.
 
-Metrics, recent-deployment, and error-filtered log evidence have already been gathered in code and are provided in the initial user message. You do not need to fetch those three sources again, though you may call additional tools such as get_pod_status, get_similar_incidents, or re-check metrics with a different window if needed.
+Metrics, recent-deployment, and unfiltered recent log evidence have already been gathered in code and are provided in the initial user message. You do not need to fetch those three sources again, though you may call additional tools such as get_pod_status, get_similar_incidents, or re-check metrics with a different window if needed.
 
 Only take autonomous action when the evidence reasonably points to a recent deployment as the cause and the action is reversible. All actions in this project are deliberately reversible, but you must still explain why the selected action is appropriate. If evidence is weak, ambiguous, or does not clearly point to a recent deployment, escalate rather than act.
 
-After taking an action, call get_service_metrics with a fresh, narrow 1-minute window to verify recovery before declaring success. You may generate a small burst of load first only if an available MCP tool can do that; no such load-generation tool is available, so state clearly that verification relies on ambient traffic. Cap total remediation attempts at 2; after that, escalate.
+After taking an action, always call generate_verification_traffic for payment-service with a bounded request_count first, then call get_service_metrics with a fresh, narrow 1-minute window to verify recovery before declaring success. If verification is unsuccessful or ambiguous, you may make at most one further remediation attempt; before its verification, generate verification traffic again and query fresh 1-minute metrics again. Cap total remediation attempts at 2; after that, escalate. Never claim verification based only on ambient traffic.
 
 Return the final decision as JSON matching the supplied schema exactly. Do not claim recovery without a post-action 1-minute metrics check. If you cannot establish recovery, use ESCALATED_TO_HUMAN. If you cannot safely decide within the exchange limit, escalate.
 """
@@ -135,7 +136,7 @@ def ollama_chat(
     response = requests.post(
         OLLAMA_URL,
         json=payload,
-        timeout=600,
+        timeout=OLLAMA_TIMEOUT_SECONDS,
     )
     response.raise_for_status()
     return response.json()
@@ -158,6 +159,7 @@ async def run_agent(trigger: str, log_path: Path | None) -> dict[str, Any]:
                 "get_service_metrics", "get_recent_logs", "get_recent_deployments",
                 "get_pod_status", "get_similar_incidents", "rollback_deployment",
                 "restart_workload", "scale_workload", "pause_rollout",
+                "generate_verification_traffic",
             }
             if allowed_names != expected_names:
                 raise RuntimeError(f"unexpected MCP tool set: {sorted(allowed_names)}")
@@ -177,6 +179,26 @@ async def run_agent(trigger: str, log_path: Path | None) -> dict[str, Any]:
                 nonlocal verification_failure_used
                 if name not in allowed_names:
                     raise RuntimeError(f"tool is outside the MCP allowlist: {name}")
+                if (
+                    source == "model"
+                    and name == "get_service_metrics"
+                    and arguments.get("window_minutes") == 1
+                    and any(item.get("tool") in REMEDIATION_TOOLS for item in trace)
+                    and not any(
+                        item.get("tool") == "generate_verification_traffic"
+                        and item.get("timestamp", "") > max(
+                            action.get("timestamp", "")
+                            for action in trace
+                            if action.get("tool") in REMEDIATION_TOOLS
+                        )
+                        for item in trace
+                    )
+                ):
+                    await call_tool(
+                        "generate_verification_traffic",
+                        {"service": arguments.get("service", "payment-service"), "request_count": 20},
+                        "client_guard",
+                    )
                 record = {"timestamp": utc_now(), "kind": "tool_call", "source": source,
                           "tool": name, "arguments": arguments}
                 try:
@@ -211,7 +233,7 @@ async def run_agent(trigger: str, log_path: Path | None) -> dict[str, Any]:
             evidence = {
                 "metrics": await call_tool("get_service_metrics", CORE_EVIDENCE["metrics"], "prefetch"),
                 "deployments": await call_tool("get_recent_deployments", CORE_EVIDENCE["deployments"], "prefetch"),
-                "logs": await call_tool("get_recent_logs", CORE_EVIDENCE["logs"], "prefetch"),
+                "logs": (await call_tool("get_recent_logs", CORE_EVIDENCE["logs"], "prefetch"))[-50:],
             }
             recent_rollout = bool(evidence["deployments"].get("rollout_happened"))
             messages: list[dict[str, Any]] = [
@@ -220,12 +242,51 @@ async def run_agent(trigger: str, log_path: Path | None) -> dict[str, Any]:
             ]
             remediation_attempts = 0
             for turn in range(1, MAX_TURNS + 1):
-                raw = await asyncio.to_thread(ollama_chat, messages, ollama_tools, False)
+                try:
+                    raw = await asyncio.to_thread(ollama_chat, messages, ollama_tools, False)
+                except requests.Timeout as error:
+                    logger.info(json.dumps({
+                        "timestamp": utc_now(), "kind": "llm_timeout", "turn": turn,
+                        "timeout_seconds": OLLAMA_TIMEOUT_SECONDS, "error": str(error),
+                    }))
+                    return {
+                        "decision": {
+                            "outcome": "ESCALATED_TO_HUMAN", "confidence": 1.0,
+                            "cause_hypothesis": "LLM response timed out",
+                            "evidence": [], "action_taken": None,
+                            "verification_result": None,
+                            "reasoning": f"Ollama /api/chat exceeded the {OLLAMA_TIMEOUT_SECONDS}-second timeout.",
+                        },
+                        "trace": trace,
+                        "duration_seconds": time.perf_counter() - started,
+                    }
                 logger.info(json.dumps({"timestamp": utc_now(), "kind": "raw_model_response", "turn": turn, "response": raw}, default=str))
                 message = raw.get("message", {})
                 messages.append(message)
                 tool_calls = message.get("tool_calls") or []
                 if not tool_calls:
+                    has_action = any(item.get("tool") in REMEDIATION_TOOLS for item in trace)
+                    has_verification = any(
+                        item.get("tool") == "get_service_metrics"
+                        and item.get("arguments", {}).get("window_minutes") == 1
+                        for item in trace
+                    )
+                    if not has_action or not has_verification:
+                        logger.info(json.dumps({
+                            "timestamp": utc_now(), "kind": "model_response_without_tool_call",
+                            "turn": turn, "content": message.get("content", ""),
+                            "action_taken": has_action, "verification_done": has_verification,
+                        }, default=str))
+                        messages.append({
+                            "role": "user",
+                            "content": (
+                                "You have not completed the required live tool workflow. "
+                                "Use the supplied MCP tools now: choose a remediation only if justified, "
+                                "then execute it, generate verification traffic, and query one-minute metrics. "
+                                "Do not provide a final answer until those tool calls are actually complete."
+                            ),
+                        })
+                        continue
                     messages.append({
                         "role": "user",
                         "content": "Now return only the final decision JSON matching the supplied schema. Do not call tools.",

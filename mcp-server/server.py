@@ -6,6 +6,7 @@ import json
 import math
 import os
 import subprocess
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 
@@ -18,6 +19,8 @@ DEFAULT_PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://127.0.0.1:9090")
 DEFAULT_LOKI_URL = os.getenv("LOKI_URL", "http://127.0.0.1:3100")
 DEFAULT_ROLLOUT_TIMEOUT = int(os.getenv("ROLLOUT_TIMEOUT_SECONDS", "180"))
 MAX_SCALE_REPLICAS = 10
+MAX_VERIFICATION_REQUESTS = 100
+VERIFICATION_TIMEOUT_SECONDS = 30
 
 mcp = FastMCP("deployment-remediation")
 
@@ -32,10 +35,16 @@ def validate_service(service: str) -> None:
         raise ToolError(f"service {service!r} is not allowed; allowed services: {allowed}")
 
 
-def kubectl(*args: str) -> str:
-    result = subprocess.run(
-        ["kubectl", *args], check=False, capture_output=True, text=True
-    )
+def kubectl(*args: str, timeout: int | None = None) -> str:
+    try:
+        result = subprocess.run(
+            ["kubectl", *args], check=False, capture_output=True, text=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise ToolError(
+            f"kubectl {' '.join(args)} timed out after {timeout}s"
+        ) from error
     if result.returncode:
         detail = result.stderr.strip() or result.stdout.strip()
         raise ToolError(f"kubectl {' '.join(args)} failed: {detail}")
@@ -167,6 +176,42 @@ def get_recent_logs(service: str, minutes: int = 5, filter: str | None = None) -
     for stream in payload.get("data", {}).get("result", []):
         lines.extend(value[1] for value in stream.get("values", []) if len(value) > 1)
     return lines
+
+
+@mcp.tool()
+def generate_verification_traffic(service: str, request_count: int) -> dict[str, Any]:
+    """Send bounded verification traffic through the approved service."""
+    validate_service(service)
+    if request_count < 1 or request_count > MAX_VERIFICATION_REQUESTS:
+        raise ToolError(
+            f"request_count must be between 1 and {MAX_VERIFICATION_REQUESTS}; got {request_count}"
+        )
+    pod_name = f"verification-load-{uuid.uuid4().hex[:8]}"
+    script = (
+        "i=0; "
+        f"while [ $i -lt {request_count} ]; do "
+        f"curl -sS --max-time 10 http://{service}/ >/dev/null; "
+        "i=$((i + 1)); done"
+    )
+    try:
+        kubectl(
+            "run", pod_name, "--image=curlimages/curl:8.10.1", "--restart=Never",
+            "--command", "--", "sh", "-c", script,
+            timeout=VERIFICATION_TIMEOUT_SECONDS,
+        )
+        kubectl(
+            "wait", f"--for=jsonpath={{.status.phase}}=Succeeded",
+            f"pod/{pod_name}", f"--timeout={VERIFICATION_TIMEOUT_SECONDS}s",
+            timeout=VERIFICATION_TIMEOUT_SECONDS + 5,
+        )
+    except ToolError as error:
+        return {"success": False, "service": service, "requests_sent": 0, "error": str(error)}
+    finally:
+        subprocess.run(
+            ["kubectl", "delete", "pod", pod_name, "--ignore-not-found=true"],
+            check=False, capture_output=True, text=True,
+        )
+    return {"service": service, "requests_sent": request_count}
 
 
 @mcp.tool()
