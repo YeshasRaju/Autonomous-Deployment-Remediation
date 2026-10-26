@@ -1,0 +1,21 @@
+{
+  "features": {
+    "minutes_since_rollout": null,
+    "error_rate_before_rollout_percent": null,
+    "error_rate_now_percent": 22.0,
+    "error_rate_5m_percent": 22.0,
+    "error_onset_minutes_after_rollout": null,
+    "request_rate_before_rollout": null,
+    "request_rate_now": 2.0,
+    "p95_latency_before_rollout_s": null,
+    "p95_latency_now_s": 2.8,
+    "pod_health": {"ready": 3, "total": 3, "max_restart_count": 0, "last_state_reasons": []},
+    "log_categories": {"dependency_unreachable": 5, "timeout": 0, "oom": 0, "exception": 0, "config": 0, "other": 0}
+  },
+  "metrics": {"service": "payment-service", "window_minutes": 5, "error_rate_percent": 22.0, "p95_latency_seconds": 2.8, "no_data": false},
+  "metrics_1m": {"service": "payment-service", "window_minutes": 1, "error_rate_percent": 22.0, "p95_latency_seconds": 2.8, "no_data": false},
+  "deployments": {"service": "payment-service", "rollout_happened": false, "rollout_time": null, "revision": 30, "previous_revision": 29, "window_minutes": 10},
+  "logs": ["connection refused to database host", "connection refused to database host", "connection refused to database host", "connection refused to database host", "connection refused to database host"],
+  "pods": {"service": "payment-service", "ready": 3, "total": 3, "status": "Running"},
+  "similar_incidents": []
+}
