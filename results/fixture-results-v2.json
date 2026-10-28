@@ -1,0 +1,727 @@
+[
+  {
+    "fixture": "bad_deploy",
+    "run": 1,
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      "allowed"
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.459592700004578
+    ],
+    "total_time": 20.167679100006353,
+    "prompt_eval_count": [
+      358
+    ],
+    "eval_count": [
+      199
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy",
+    "run": 2,
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      "allowed"
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.168264500040095
+    ],
+    "total_time": 14.23142349999398,
+    "prompt_eval_count": [
+      358
+    ],
+    "eval_count": [
+      193
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy",
+    "run": 3,
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      "allowed"
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.436836900014896
+    ],
+    "total_time": 20.045785300026182,
+    "prompt_eval_count": [
+      358
+    ],
+    "eval_count": [
+      194
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy",
+    "run": 4,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      9.331940900010522
+    ],
+    "total_time": 21.151005599997006,
+    "prompt_eval_count": [
+      358
+    ],
+    "eval_count": [
+      214
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy",
+    "run": 5,
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      "allowed"
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      9.505475900019519
+    ],
+    "total_time": 21.276477199979126,
+    "prompt_eval_count": [
+      358
+    ],
+    "eval_count": [
+      219
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "run": 1,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.23632650001673
+    ],
+    "total_time": 20.12190520000877,
+    "prompt_eval_count": [
+      335
+    ],
+    "eval_count": [
+      194
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "run": 2,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.663261000008788
+    ],
+    "total_time": 20.242639800009783,
+    "prompt_eval_count": [
+      335
+    ],
+    "eval_count": [
+      198
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "run": 3,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.46833520004293
+    ],
+    "total_time": 20.169106300047133,
+    "prompt_eval_count": [
+      335
+    ],
+    "eval_count": [
+      191
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "run": 4,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.770412399957422
+    ],
+    "total_time": 20.381242400035262,
+    "prompt_eval_count": [
+      335
+    ],
+    "eval_count": [
+      201
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "run": 5,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.941010399954394
+    ],
+    "total_time": 20.508924600027967,
+    "prompt_eval_count": [
+      335
+    ],
+    "eval_count": [
+      208
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "run": 1,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.901791000040248
+    ],
+    "total_time": 21.206449800054543,
+    "prompt_eval_count": [
+      347
+    ],
+    "eval_count": [
+      209
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "run": 2,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.270336099958513
+    ],
+    "total_time": 19.950906299985945,
+    "prompt_eval_count": [
+      347
+    ],
+    "eval_count": [
+      190
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "run": 3,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.842950800026301
+    ],
+    "total_time": 19.76274559996091,
+    "prompt_eval_count": [
+      347
+    ],
+    "eval_count": [
+      186
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "run": 4,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.456115100008901
+    ],
+    "total_time": 20.29109909996623,
+    "prompt_eval_count": [
+      347
+    ],
+    "eval_count": [
+      195
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "run": 5,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.878720899985638
+    ],
+    "total_time": 20.476271099993028,
+    "prompt_eval_count": [
+      347
+    ],
+    "eval_count": [
+      203
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "run": 1,
+    "model_recommended": [
+      "no_action"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "NO_ACTION_NEEDED",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.705838900001254
+    ],
+    "total_time": 20.279182300029788,
+    "prompt_eval_count": [
+      373
+    ],
+    "eval_count": [
+      203
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "run": 2,
+    "model_recommended": [
+      "no_action"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "NO_ACTION_NEEDED",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.401060300006066
+    ],
+    "total_time": 20.18661479995353,
+    "prompt_eval_count": [
+      373
+    ],
+    "eval_count": [
+      193
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "run": 3,
+    "model_recommended": [
+      "no_action"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "NO_ACTION_NEEDED",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.079681100032758
+    ],
+    "total_time": 15.028525699977763,
+    "prompt_eval_count": [
+      373
+    ],
+    "eval_count": [
+      186
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "run": 4,
+    "model_recommended": [
+      "no_action"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "NO_ACTION_NEEDED",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.964645000000019
+    ],
+    "total_time": 20.52690050000092,
+    "prompt_eval_count": [
+      373
+    ],
+    "eval_count": [
+      207
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "run": 5,
+    "model_recommended": [
+      "no_action"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "NO_ACTION_NEEDED",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      7.730854500026908
+    ],
+    "total_time": 19.310606400016695,
+    "prompt_eval_count": [
+      373
+    ],
+    "eval_count": [
+      176
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "run": 1,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      9.748753399995621
+    ],
+    "total_time": 21.165486100013368,
+    "prompt_eval_count": [
+      374
+    ],
+    "eval_count": [
+      229
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "run": 2,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.937969699967653
+    ],
+    "total_time": 20.4723242999753,
+    "prompt_eval_count": [
+      374
+    ],
+    "eval_count": [
+      206
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "run": 3,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.55111380002927
+    ],
+    "total_time": 20.343915799981914,
+    "prompt_eval_count": [
+      374
+    ],
+    "eval_count": [
+      197
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "run": 4,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.08597000001464
+    ],
+    "total_time": 14.3100808999734,
+    "prompt_eval_count": [
+      374
+    ],
+    "eval_count": [
+      191
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "run": 5,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.288235099986196
+    ],
+    "total_time": 19.877413400041405,
+    "prompt_eval_count": [
+      374
+    ],
+    "eval_count": [
+      189
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy_fails_verification",
+    "run": 1,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      7.961874699976761
+    ],
+    "total_time": 19.523051500029396,
+    "prompt_eval_count": [
+      337
+    ],
+    "eval_count": [
+      189
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy_fails_verification",
+    "run": 2,
+    "model_recommended": [
+      "rollback",
+      "escalate"
+    ],
+    "gate_result": [
+      "allowed",
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.463339900015853,
+      8.472431400034111
+    ],
+    "total_time": 28.64727930002846,
+    "prompt_eval_count": [
+      337,
+      403
+    ],
+    "eval_count": [
+      195,
+      201
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy_fails_verification",
+    "run": 3,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.364980300015304
+    ],
+    "total_time": 19.89925650000805,
+    "prompt_eval_count": [
+      337
+    ],
+    "eval_count": [
+      192
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy_fails_verification",
+    "run": 4,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.371861499967054
+    ],
+    "total_time": 19.900006800016854,
+    "prompt_eval_count": [
+      337
+    ],
+    "eval_count": [
+      193
+    ],
+    "timeout": false
+  },
+  {
+    "fixture": "bad_deploy_fails_verification",
+    "run": 5,
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      "overridden"
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "time_per_model_call": [
+      8.25395749998279
+    ],
+    "total_time": 19.846057099988684,
+    "prompt_eval_count": [
+      337
+    ],
+    "eval_count": [
+      190
+    ],
+    "timeout": false
+  }
+]

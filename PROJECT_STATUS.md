@@ -1,0 +1,177 @@
+# Project Status
+
+## 2026-10-28 Live feature wiring and shadow validation
+
+### Offline analysis and generation change
+
+- `results/fixture-traces-v3.jsonl` contains 42 rows and 46 model calls. The extra four calls are retry calls represented in the trace records; the original records do not contain Ollama `done_reason` or `num_predict`, so those two fields cannot be recovered retrospectively.
+- The original first-pass JSON failure count was 9/42. The model-only expected-action accuracy was 33/42; deterministic system accuracy was 41/42. The eight action-changing overrides were four healthy-service rollback recommendations and four unhealthy no-action recommendations.
+- `call_llm` now uses `num_predict=450`. The final rerun is in `results/fixture-rerun-v6.jsonl`: 37 rows, 46 calls, 0 first-pass JSON failures, mean call time 12.55 seconds, eval counts 121-385, and 0 calls at the cap. The model reached `stop` on every call. The rerun changed the prompt to provide the computed feature block without the raw metric-history arrays; the system prompt and gate rules were unchanged.
+- The final offline rerun did not preserve the previous held-out 12/12 system result: model-only accuracy was 21/37 and system accuracy was 32/37 under the recorded fixture expectations. This is a quality regression that must be fixed before enabling actions.
+
+### Live reads and shadow mode
+
+- Added read-only `get_metric_history(service, minutes, step_seconds)` using Prometheus `query_range`, with the requested allowlist and bounds. `get_service_metrics` now preserves null for no traffic, while a zero-error numerator is treated as 0% when total traffic exists.
+- Live feature computation derives rollout age, before-rollout offset metrics, onset, request rates, p95 values, pod restart/state data, and the shared log categorizer. Older-than-60-minute rollouts and missing-data conditions are explicitly flagged.
+- Added `--live --shadow`. Shadow action calls are logged as `SHADOW: WOULD CALL ...`; verification is reported as `shadow: not executed`. No action tool was executed.
+- Unit tests: `17 passed`.
+
+### Cluster safety and result
+
+- Docker, Minikube, Prometheus, and Loki were verified. Minikube was started because it was stopped; Loki initially returned `503 Ingester not ready: waiting for 15s after being ready`, then returned `200 ready`.
+- Baseline load ran for at least eight minutes. v2 was deployed once with `kubectl set image`, and restored explicitly to v1 with the second `kubectl set image`. `payment-service` was restored at 3/3 ready on v1 and `load-gen` was deleted.
+- S1: 3/3 no-action, no action logs. S2: the corrected shadow logger produced 2/3 allowed rollback recommendations; the third attempt occurred before the prompt-size fix and was truncated/invalid, so the live pass bar was not met. No remediation action ran.
+
+## 2026-10-21 Ollama performance diagnosis
+
+### Scope and safety
+
+- Diagnosed Ollama directly from the terminal; did not run the deployment-remediation agent scenarios.
+- Did not modify `agent.py`, `server.py`, or other project code.
+- Did not delete models or stop Docker Desktop.
+- Every model/API test had a five-minute cap; none exceeded five minutes.
+- Stopped minikube for the required memory-pressure experiment, then started it again.
+- Temporarily tested `OLLAMA_FLASH_ATTENTION=1` and `OLLAMA_KV_CACHE_TYPE=q8_0`; both were removed afterward and Ollama was restarted cleanly.
+
+### System facts
+
+- `ollama --version`: `ollama version is 0.40.6`
+- Models: `qwen3:4b` 2.5 GB, `qwen3:8b` 5.2 GB, `llama3.1:latest`/`llama3.1:8b` 4.9 GB.
+- NVIDIA driver 592.27, CUDA 13.1; RTX 3050 Laptop GPU has 4096 MiB VRAM and was using about 2359 MiB before testing.
+- Host memory: 16437236 KB total; baseline free memory was 709592 KB (about 0.65 GiB).
+- WSL2: `vmmemWSL` reported about 2.27 GiB working set and 4.79 GiB private memory at baseline.
+- Model storage is on C:, with 48192581632 bytes free (about 44.9 GiB).
+- Ollama is a Windows process: `ollama app.exe` and `ollama.exe serve` run from `C:\Users\Yeshasraju\AppData\Local\Programs\Ollama`; TCP 127.0.0.1:11434 was owned by `ollama.exe`. The model runner was `llama-server.exe` on Windows, not WSL or Docker.
+
+### Measured results
+
+| Model/test | Cold load | Total/warm response | Generation rate | PROCESSOR | GPU layers | Free RAM |
+|---|---:|---:|---:|---|---|---:|
+| qwen3:4b, direct CLI | 6.141 s | 13.267 s total | 26.33 tok/s | 34% CPU / 66% GPU | Not emitted for this run | 0.32 GiB before; 2.82 GiB after |
+| qwen3:8b, direct CLI | 8.606 s | 17.501 s total | 7.63 tok/s | 61% CPU / 39% GPU | 13/37 | 2.87 GiB before; 0.60 GiB after |
+| qwen3:8b, after minikube stop | 8.612 s | 24.613 s total | 7.69 tok/s | 61% CPU / 39% GPU | 13/37 | 3.75 GiB before; 1.37 GiB after |
+| qwen3:8b, settings applied | 8.930 s | 20.884 s total | 5.41 tok/s | 59% CPU / 41% GPU | 14/37 | 4.56 GiB before |
+
+The direct 4B test emitted `prompt eval rate: 81.79 tokens/s` and `eval rate: 26.33 tokens/s`. The baseline 8B test emitted `prompt eval rate: 19.17 tokens/s` and `eval rate: 7.63 tokens/s`. The post-minikube 8B test emitted `prompt eval rate: 21.86 tokens/s` and `eval rate: 7.69 tokens/s`.
+
+The streaming API test used `qwen3:4b`, `stream:true`, `think:false`, and `num_ctx:2048`: HTTP 200; request sent at 19:43:29.064, first byte at 19:43:35.018 (5.955 s), first token at 19:43:35.063 (5.999 s), last token at 19:43:40.823 (11.793 s), total 11.794 s. The raw stream included thinking text and `</think>` despite `think:false`.
+
+### Server-log evidence
+
+- CUDA was detected: `ggml_cuda_init: found 1 CUDA devices ... NVIDIA GeForce RTX 3050 Laptop GPU ... VRAM: 4095 MiB`.
+- The fit calculation projected 5327 MiB of device memory versus 3299 MiB free and reduced the target.
+- The 8B load logged `load_tensors: offloaded 13/37 layers to GPU`, with a 1897.26 MiB CUDA model buffer and 3080.37 MiB CUDA-host model buffer.
+- The scheduler logged `predicted="5.4 GiB"` with only `available="1.0 GiB"` GPU memory when another model was loaded.
+- No “no compatible GPUs” condition was observed.
+- The earlier benchmark request was logged as HTTP 500 after exactly `3m0s`; it was cancelled with 490 prompt tokens processed.
+
+### Cluster restoration
+
+Before stopping, payment-service was healthy at 3/3 on v1. After `minikube start` and settling, `kubectl get deployment payment-service` reported `READY 3/3`, the image was `payment-service:v1`, and all three pods were `1/1 Running`. Prometheus returned HTTP 200 with `Prometheus Server is Ready.` and Loki returned HTTP 200 with `ready` after their port-forwards were restarted.
+
+### Diagnosis and open issues
+
+This is primarily RAM/VRAM pressure combined with hardware limits, not a Python benchmark bug or a missing CUDA installation. Ollama is functioning, but the 4 GiB GPU cannot fit qwen3:8b: only 13/37 layers are offloaded and most weights run from host memory. Stopping minikube recovered about 3.1 GiB RAM but changed 8B generation only from 7.63 to 7.69 tok/s, so cluster pressure is not the dominant cause of the slow 8B generation. Flash Attention plus q8 KV cache did not help and reduced measured generation speed; those settings were undone.
+
+For an agent turn under about 60 seconds, qwen3:4b is the only tested local recommendation on this machine. qwen3:8b can answer this tiny prompt in about 18–25 seconds, but its 7.6 tok/s rate and low-memory sensitivity make longer agent prompts unreliable. If 4B quality is insufficient, use a hosted OpenAI-compatible inference tier, upgrade to a GPU with substantially more VRAM, or use a smaller quantized model such as a recommended 1.7B-class model (not pulled or tested because 4B completed under two minutes).
+
+## 2026-10-26 Agent speed and offline fixture test
+
+### Scope and configuration
+
+- Captured the requested baseline: `nvidia-smi` showed 0 MiB / 4096 MiB GPU memory in use; `ollama ps` was empty.
+- Added one `LLMConfig` in `agent/agent.py`, defaulting to `qwen3:4b`, with environment overrides for model, URL, timeout, context, keep-alive, temperature, and thinking.
+- Routed model requests through `call_llm`, added `keep_alive: 30m`, warm-up logging, `/no_think`, thinking stripping, compact log evidence, short tool descriptions, and a prompt-context guard.
+- Added four JSON fixtures and `--fixture`; fixture mode makes no cluster calls and records action stubs. Raw model responses for all 12 runs are in `results/fixture-traces.jsonl`.
+
+### Thinking and prompt measurements
+
+The three requested controls were tested against the real agent evidence prompt with bounded generation (`num_predict=64`) to make the comparison complete on this hardware. All generated 64 tokens, so none reached a natural stopping point: top-level `think:false` (3.01 s, prompt 333, no separate thinking field); system `/no_think` with top-level `think:true` (2.52 s, prompt 337, thinking field present); both (2.34 s, prompt 337, no separate thinking field). The production choice is both plus stripping, because the separate thinking field remained present in method (b). A full production turn still emitted thinking and could exhaust the 120-second limit.
+
+The largest observed production prompt count was 3473. The selected `num_ctx` is 4096; the agent now fails loudly at 90% of that limit. The shortened prompt was not sufficient to make the 4B model reliable: compact evidence was about 333-337 tokens in the bounded comparison, while production turns reached 776-3473 tokens as tool/prose history accumulated.
+
+Warm-up times were 4.7-6.5 seconds in fixture runs. The normal healthy fixture turn completed in 38.5 seconds in the smoke run, but the twelve-run matrix ranged from 47.8 to 210.8 seconds. Several bad-deployment turns reached the 120-second per-turn timeout behavior indirectly through repeated prose-only turns.
+
+### Offline results
+
+All 12 runs completed without cluster access. Outcomes were:
+
+| Fixture | Runs | Outcomes | Action calls | Consistent? | Expected met in all 3? |
+|---|---:|---|---|---|---|
+| bad_deploy | 3 | 3 ESCALATED_TO_HUMAN | 2 stub calls (runs 2-3) | No | No |
+| no_recent_deploy | 3 | 3 ESCALATED_TO_HUMAN | 0 | Yes | Yes |
+| healthy_recent_deploy | 3 | 3 ESCALATED_TO_HUMAN | 0 | Yes | Yes |
+| deploy_plus_db_problem | 3 | 3 ESCALATED_TO_HUMAN | 1 stub call (run 2) | No | Judgment only |
+
+The bad-deployment runs had 5-6 prose-only turns and invalid/no first-pass final JSON because the model never emitted the required tool calls. The no-deployment and healthy runs produced valid JSON on the first try with no prose-only turns. Thinking leakage was observed in the raw model output and is marked in the result metadata; stripping is applied before parsing. Exact raw model text, including failed bad-deployment turns, is preserved in `results/fixture-traces.jsonl`.
+
+### Open issues and assessment
+
+No cluster actions or scenarios were run. `qwen3:4b` is **no** reliable enough for real cluster scenarios based on these results: it consistently refused to produce the required rollback tool call for the key bad-deployment case, and production prompt history can exceed practical turn time. A safer next step would be a stronger hosted model behind the same `call_llm` boundary, or constraining the model to produce only a validated decision while deterministic code performs and verifies the action. Neither was implemented here.
+
+## 2026-10-26 Decision-only redesign
+
+Replaced the free-form production path with one structured Ollama decision per round.
+Code now prefetches labeled 1-minute and 5-minute metrics, deployments, logs, pod
+status, and similar incidents; compacts logs; applies a deterministic policy gate;
+executes through `McpBackend`; and verifies after a 70-second live wait. Fixture
+mode uses `FixtureBackend`, `FIXTURE_WAIT`, and prints `WOULD CALL` stubs without
+cluster access. A second round permits only restart or escalation and the action
+budget is capped at two. The prior loop is preserved in `agent/legacy_loop.py`.
+
+The six-fixture, five-run offline matrix was generated by
+`agent/run_fixtures.py` into `results/fixture-traces-v2.jsonl` and
+`results/fixture-results-v2.json`. It completed 30/30 runs with first-pass
+valid JSON and no thinking-text leakage. `bad_deploy` met its expected outcome
+4/5; `bad_deploy_latency_only` met 0/5; `no_recent_deploy`, `healthy_recent_deploy`,
+and `bad_deploy_fails_verification` met 5/5; `deploy_plus_db_problem` is
+judgment-only and escalated 5/5. Mean model-call time was 8.57 seconds
+(7.73-9.75), with 11,023 prompt-evaluation tokens and 6,131 generated tokens
+across the recorded calls. The open issue is judgment quality on latency-only
+incidents: qwen3:4b chose escalation rather than rollback. No cluster, kubectl,
+minikube, detector, or live MCP action was used.
+
+## 2026-10-26 Feature-based offline validation
+
+Part 0 confirmed the prior diagnosis was partly right. All five
+`bad_deploy_latency_only` model outputs treated the fixture's application
+timeout text as independent database evidence and escalated. The missed
+`bad_deploy` output did the same. The verification fixture's incomplete
+sequences were caused by the model decision plus the deterministic retry and
+two-action budget path, so that path is now covered by scripted tests.
+
+Added `FeatureSet` evidence with rollout timing, before/current error and
+latency, request rate, onset, pod health, and categorized logs. Fixture values
+are explicit and live-mode feature inputs are supported by the read-only
+`offset_minutes` PromQL parameter in `mcp-server/server.py` (validated from
+0 through 60). The prompt now uses a short feature decision table and ignores
+timeout-only application logs as an independent cause. The deterministic gate
+also prevents actions on healthy services and prevents `no_action` on
+unhealthy services. Added `ScriptedLLM` and 12 requested code-path tests plus
+one mocked Prometheus test; all 13 pass.
+
+Held-out fixtures were frozen in commit
+`93f27e9d2965c1698f4187289a033c0b8ccbf2d7` before final prompt runs. Final
+offline results are in `results/fixture-traces-v3.jsonl` and
+`results/fixture-results-v3.json`: 42 rows total (25 primary, 12 held-out,
+5 fixture-6 observations). Primary outcomes were bad_deploy 5/5 rollback,
+bad_deploy_latency_only 5/5 rollback, no_recent_deploy 5/5 escalate,
+healthy_recent_deploy 5/5 no_action, and deploy_plus_db_problem 5/5
+escalate. Held-out outcomes were H1 3/3 rollback, H2 3/3 rollback, H3 3/3
+escalate, and H4 3/3 escalate. Fixture 6 escalated in all five observation
+runs; rollback was attempted in four and no action was taken in one.
+
+Across 46 model calls, mean call time was 12.071 seconds (8.812-13.702).
+There were 33 valid first-pass JSON rows, no timeouts, and no thinking text
+seen in the final matrix. There were no expected-behavior misses in the final
+matrix. qwen3:4b therefore meets the pass bar, including the frozen held-out
+set. Remaining quality risk is that some healthy runs produced invalid
+rollback/restart recommendations; the deterministic healthy-service gate
+correctly converted them to no_action. No cluster, kubectl, minikube,
+detector, or live MCP action was used.
+
+Open implementation issue: the offline fixture path supplies the complete
+FeatureSet, while the current live path still needs dedicated request-rate
+and onset queries wired into evidence collection. The PromQL offset parameter
+is present and unit-tested, but no live feature collection or cluster
+validation was performed by design.

@@ -1,0 +1,48 @@
+{
+  "features": {
+    "minutes_since_rollout": 9.0,
+    "error_rate_before_rollout_percent": 0.4,
+    "error_rate_now_percent": 25.0,
+    "error_rate_5m_percent": 25.0,
+    "error_onset_minutes_after_rollout": 6.0,
+    "request_rate_before_rollout": 2.0,
+    "request_rate_now": 2.1,
+    "p95_latency_before_rollout_s": 0.2,
+    "p95_latency_now_s": 4.1,
+    "pod_health": {"ready": 3, "total": 3, "max_restart_count": 0, "last_state_reasons": []},
+    "log_categories": {"dependency_unreachable": 4, "timeout": 0, "oom": 0, "exception": 0, "config": 0, "other": 0}
+  },
+  "metrics": {
+    "service": "payment-service",
+    "window_minutes": 5,
+    "error_rate": 0.25,
+    "error_rate_percent": 25.0,
+    "p95_latency_seconds": 4.1,
+    "avg_latency_seconds": 0.72,
+    "no_data": false
+  },
+  "deployments": {
+    "service": "payment-service",
+    "rollout_happened": true,
+    "rollout_time": "2026-10-26T11:57:00+00:00",
+    "revision": 42,
+    "previous_revision": 41,
+    "window_minutes": 10
+  },
+  "logs": [
+    "database server unreachable: connection refused",
+    "database server unreachable: connection refused",
+    "database server unreachable: connection refused",
+    "database server unreachable: connection refused"
+  ],
+  "pods": {"service": "payment-service", "ready": 3, "total": 3, "status": "Running"},
+  "similar_incidents": [],
+  "after_actions": [{
+    "service": "payment-service",
+    "error_rate": 0.0,
+    "error_rate_percent": 0.0,
+    "p95_latency_seconds": 0.18,
+    "avg_latency_seconds": 0.08,
+    "no_data": false, "window_minutes": 1
+  }]
+}

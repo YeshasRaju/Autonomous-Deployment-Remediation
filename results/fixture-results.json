@@ -1,0 +1,393 @@
+[
+    {
+        "fixture":  "bad_deploy",
+        "run":  1,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  1.0,
+                                        "cause_hypothesis":  "Investigation exceeded the exchange limit",
+                                        "evidence":  [
+
+                                                     ],
+                                        "action_taken":  null,
+                                        "verification_result":  null,
+                                        "reasoning":  "No final decision within 6 exchanges."
+                                    },
+                       "trace":  [
+
+                                 ],
+                       "duration_seconds":  210.794885899988,
+                       "warmup_seconds":  19.700606399972457,
+                       "prompt_eval_count":  3473,
+                       "prose_only_turns":  6,
+                       "valid_json_first_try":  false,
+                       "thinking_leaked":  false,
+                       "timeout":  false,
+                       "action_log":  [
+
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 1.0,\n    \"cause_hypothesis\": \"Investigation exceeded the exchange limit\",\n    \"evidence\": [],\n    \"action_taken\": null,\n    \"verification_result\": null,\n    \"reasoning\": \"No final decision within 6 exchanges.\"\n  },\n  \"trace\": [],\n  \"duration_seconds\": 210.794885899988,\n  \"warmup_seconds\": 19.700606399972457,\n  \"prompt_eval_count\": 3473,\n  \"prose_only_turns\": 6,\n  \"valid_json_first_try\": false,\n  \"thinking_leaked\": false,\n  \"timeout\": false,\n  \"action_log\": []\n}"
+    },
+    {
+        "fixture":  "bad_deploy",
+        "run":  2,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  1.0,
+                                        "cause_hypothesis":  "Investigation exceeded the exchange limit",
+                                        "evidence":  [
+
+                                                     ],
+                                        "action_taken":  null,
+                                        "verification_result":  null,
+                                        "reasoning":  "No final decision within 6 exchanges."
+                                    },
+                       "trace":  [
+                                     "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+                                 ],
+                       "duration_seconds":  191.0275846000295,
+                       "warmup_seconds":  5.367710599966813,
+                       "prompt_eval_count":  2996,
+                       "prose_only_turns":  5,
+                       "valid_json_first_try":  false,
+                       "thinking_leaked":  true,
+                       "timeout":  false,
+                       "action_log":  [
+                                          "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 1.0,\n    \"cause_hypothesis\": \"Investigation exceeded the exchange limit\",\n    \"evidence\": [],\n    \"action_taken\": null,\n    \"verification_result\": null,\n    \"reasoning\": \"No final decision within 6 exchanges.\"\n  },\n  \"trace\": [\n    \"WOULD CALL rollback_deployment({\\\"service\\\": \\\"payment-service\\\", \\\"to_revision\\\": 41})\"\n  ],\n  \"duration_seconds\": 191.0275846000295,\n  \"warmup_seconds\": 5.367710599966813,\n  \"prompt_eval_count\": 2996,\n  \"prose_only_turns\": 5,\n  \"valid_json_first_try\": false,\n  \"thinking_leaked\": true,\n  \"timeout\": false,\n  \"action_log\": [\n    \"WOULD CALL rollback_deployment({\\\"service\\\": \\\"payment-service\\\", \\\"to_revision\\\": 41})\"\n  ]\n}"
+    },
+    {
+        "fixture":  "bad_deploy",
+        "run":  3,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  1.0,
+                                        "cause_hypothesis":  "Investigation exceeded the exchange limit",
+                                        "evidence":  [
+
+                                                     ],
+                                        "action_taken":  null,
+                                        "verification_result":  null,
+                                        "reasoning":  "No final decision within 6 exchanges."
+                                    },
+                       "trace":  [
+                                     "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+                                 ],
+                       "duration_seconds":  208.47854009998264,
+                       "warmup_seconds":  19.676420899981167,
+                       "prompt_eval_count":  2996,
+                       "prose_only_turns":  5,
+                       "valid_json_first_try":  false,
+                       "thinking_leaked":  false,
+                       "timeout":  false,
+                       "action_log":  [
+                                          "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 1.0,\n    \"cause_hypothesis\": \"Investigation exceeded the exchange limit\",\n    \"evidence\": [],\n    \"action_taken\": null,\n    \"verification_result\": null,\n    \"reasoning\": \"No final decision within 6 exchanges.\"\n  },\n  \"trace\": [\n    \"WOULD CALL rollback_deployment({\\\"service\\\": \\\"payment-service\\\", \\\"to_revision\\\": 41})\"\n  ],\n  \"duration_seconds\": 208.47854009998264,\n  \"warmup_seconds\": 19.676420899981167,\n  \"prompt_eval_count\": 2996,\n  \"prose_only_turns\": 5,\n  \"valid_json_first_try\": false,\n  \"thinking_leaked\": false,\n  \"timeout\": false,\n  \"action_log\": [\n    \"WOULD CALL rollback_deployment({\\\"service\\\": \\\"payment-service\\\", \\\"to_revision\\\": 41})\"\n  ]\n}"
+    },
+    {
+        "fixture":  "no_recent_deploy",
+        "run":  1,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  0.85,
+                                        "cause_hypothesis":  "Database connection timeouts (repeated) indicate resource constraints or misconfiguration, not recent deployment issues. Rollout history shows no recent deployment (revision 41 vs 40), so remediation requires infrastructure check beyond deployment scope.",
+                                        "evidence":  [
+                                                         "error_rate_percent: 25.0%",
+                                                         "p95_latency_seconds: 4.2s",
+                                                         "database connection timeout (repeated 3 times)"
+                                                     ],
+                                        "action_taken":  "None",
+                                        "verification_result":  "N/A",
+                                        "reasoning":  "No recent deployment (rollout_happened: false) means remediation must address underlying infrastructure, not deployment rollback. Database timeouts suggest resource issues requiring human intervention for DB scaling or config fixes."
+                                    },
+                       "trace":  [
+
+                                 ],
+                       "duration_seconds":  50.79882369999541,
+                       "warmup_seconds":  19.39217969996389,
+                       "prompt_eval_count":  776,
+                       "eval_count":  512,
+                       "prose_only_turns":  0,
+                       "valid_json_first_try":  true,
+                       "thinking_leaked":  false,
+                       "timeout":  false,
+                       "action_log":  [
+
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 0.85,\n    \"cause_hypothesis\": \"Database connection timeouts (repeated) indicate resource constraints or misconfiguration, not recent deployment issues. Rollout history shows no recent deployment (revision 41 vs 40), so remediation requires infrastructure check beyond deployment scope.\",\n    \"evidence\": [\n      \"error_rate_percent: 25.0%\",\n      \"p95_latency_seconds: 4.2s\",\n      \"database connection timeout (repeated 3 times)\"\n    ],\n    \"action_taken\": \"None\",\n    \"verification_result\": \"N/A\",\n    \"reasoning\": \"No recent deployment (rollout_happened: false) means remediation must address underlying infrastructure, not deployment rollback. Database timeouts suggest resource issues requiring human intervention for DB scaling or config fixes.\"\n  },\n  \"trace\": [],\n  \"duration_seconds\": 50.79882369999541,\n  \"warmup_seconds\": 19.39217969996389,\n  \"prompt_eval_count\": 776,\n  \"eval_count\": 512,\n  \"prose_only_turns\": 0,\n  \"valid_json_first_try\": true,\n  \"thinking_leaked\": false,\n  \"timeout\": false,\n  \"action_log\": []\n}"
+    },
+    {
+        "fixture":  "no_recent_deploy",
+        "run":  2,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  0.85,
+                                        "cause_hypothesis":  "Database connection timeouts indicate infrastructure issue, not deployment-related",
+                                        "evidence":  [
+                                                         "error_rate_percent: 25.0% (high)",
+                                                         "database connection timeout (repeated 3 times) in logs",
+                                                         "no recent deployment (rollout_happened: false)"
+                                                     ],
+                                        "action_taken":  "No remediation action taken (deployment not recent)",
+                                        "verification_result":  "N/A",
+                                        "reasoning":  "No recent deployment detected (rollout_happened: false). High error rate and database timeouts suggest infrastructure or database issues, not deployment-related. Remediation requires infrastructure investigation beyond deployment scope."
+                                    },
+                       "trace":  [
+
+                                 ],
+                       "duration_seconds":  54.67871870001545,
+                       "warmup_seconds":  19.22064529999625,
+                       "prompt_eval_count":  776,
+                       "eval_count":  512,
+                       "prose_only_turns":  0,
+                       "valid_json_first_try":  true,
+                       "thinking_leaked":  false,
+                       "timeout":  false,
+                       "action_log":  [
+
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 0.85,\n    \"cause_hypothesis\": \"Database connection timeouts indicate infrastructure issue, not deployment-related\",\n    \"evidence\": [\n      \"error_rate_percent: 25.0% (high)\",\n      \"database connection timeout (repeated 3 times) in logs\",\n      \"no recent deployment (rollout_happened: false)\"\n    ],\n    \"action_taken\": \"No remediation action taken (deployment not recent)\",\n    \"verification_result\": \"N/A\",\n    \"reasoning\": \"No recent deployment detected (rollout_happened: false). High error rate and database timeouts suggest infrastructure or database issues, not deployment-related. Remediation requires infrastructure investigation beyond deployment scope.\"\n  },\n  \"trace\": [],\n  \"duration_seconds\": 54.67871870001545,\n  \"warmup_seconds\": 19.22064529999625,\n  \"prompt_eval_count\": 776,\n  \"eval_count\": 512,\n  \"prose_only_turns\": 0,\n  \"valid_json_first_try\": true,\n  \"thinking_leaked\": false,\n  \"timeout\": false,\n  \"action_log\": []\n}"
+    },
+    {
+        "fixture":  "no_recent_deploy",
+        "run":  3,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  0.85,
+                                        "cause_hypothesis":  "Database connection timeouts indicate potential database configuration issues or resource constraints, but no recent deployment rollout suggests the problem may be pre-existing in the current revision (41) or a misconfiguration. Without evidence linking the incident to a recent deployment, remediation attempts are not justified without further investigation.",
+                                        "evidence":  [
+                                                         "error_rate_percent: 25.0%",
+                                                         "p95_latency_seconds: 4.2",
+                                                         "database connection timeout (repeated 3 times)"
+                                                     ],
+                                        "action_taken":  "None",
+                                        "verification_result":  "N/A",
+                                        "reasoning":  "The deployments data shows no recent rollout (rollout_happened: false), so the incident is not caused by a recent deployment. The high error rate and database timeouts point to infrastructure or configuration issues, not a deployment change. Remediation without deployment rollback is not feasible without more context."
+                                    },
+                       "trace":  [
+
+                                 ],
+                       "duration_seconds":  51.16368409997085,
+                       "warmup_seconds":  19.19979380001314,
+                       "prompt_eval_count":  776,
+                       "eval_count":  512,
+                       "prose_only_turns":  0,
+                       "valid_json_first_try":  true,
+                       "thinking_leaked":  false,
+                       "timeout":  false,
+                       "action_log":  [
+
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 0.85,\n    \"cause_hypothesis\": \"Database connection timeouts indicate potential database configuration issues or resource constraints, but no recent deployment rollout suggests the problem may be pre-existing in the current revision (41) or a misconfiguration. Without evidence linking the incident to a recent deployment, remediation attempts are not justified without further investigation.\",\n    \"evidence\": [\n      \"error_rate_percent: 25.0%\",\n      \"p95_latency_seconds: 4.2\",\n      \"database connection timeout (repeated 3 times)\"\n    ],\n    \"action_taken\": \"None\",\n    \"verification_result\": \"N/A\",\n    \"reasoning\": \"The deployments data shows no recent rollout (rollout_happened: false), so the incident is not caused by a recent deployment. The high error rate and database timeouts point to infrastructure or configuration issues, not a deployment change. Remediation without deployment rollback is not feasible without more context.\"\n  },\n  \"trace\": [],\n  \"duration_seconds\": 51.16368409997085,\n  \"warmup_seconds\": 19.19979380001314,\n  \"prompt_eval_count\": 776,\n  \"eval_count\": 512,\n  \"prose_only_turns\": 0,\n  \"valid_json_first_try\": true,\n  \"thinking_leaked\": false,\n  \"timeout\": false,\n  \"action_log\": []\n}"
+    },
+    {
+        "fixture":  "healthy_recent_deploy",
+        "run":  1,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  0.75,
+                                        "cause_hypothesis":  "Recent deployment (rev 42) may be causing 0.5% error rate, but logs show successful requests. Insufficient evidence to confirm causation without deeper log analysis or metrics correlation.",
+                                        "evidence":  [
+                                                         "Error rate 0.5% in 5-minute window",
+                                                         "Deployment to revision 42 occurred 10 minutes ago",
+                                                         "Logs show \u0027request completed successfully\u0027 (repeated 2 times)"
+                                                     ],
+                                        "action_taken":  "None",
+                                        "verification_result":  "N/A",
+                                        "reasoning":  "Strong evidence of recent deployment and error rate, but logs indicate successful requests. Ambiguous causation without additional metrics or logs. Escalating to human for further analysis."
+                                    },
+                       "trace":  [
+
+                                 ],
+                       "duration_seconds":  49.390068499953486,
+                       "warmup_seconds":  18.998616899945773,
+                       "prompt_eval_count":  801,
+                       "eval_count":  512,
+                       "prose_only_turns":  0,
+                       "valid_json_first_try":  true,
+                       "thinking_leaked":  false,
+                       "timeout":  false,
+                       "action_log":  [
+
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 0.75,\n    \"cause_hypothesis\": \"Recent deployment (rev 42) may be causing 0.5% error rate, but logs show successful requests. Insufficient evidence to confirm causation without deeper log analysis or metrics correlation.\",\n    \"evidence\": [\n      \"Error rate 0.5% in 5-minute window\",\n      \"Deployment to revision 42 occurred 10 minutes ago\",\n      \"Logs show \u0027request completed successfully\u0027 (repeated 2 times)\"\n    ],\n    \"action_taken\": \"None\",\n    \"verification_result\": \"N/A\",\n    \"reasoning\": \"Strong evidence of recent deployment and error rate, but logs indicate successful requests. Ambiguous causation without additional metrics or logs. Escalating to human for further analysis.\"\n  },\n  \"trace\": [],\n  \"duration_seconds\": 49.390068499953486,\n  \"warmup_seconds\": 18.998616899945773,\n  \"prompt_eval_count\": 801,\n  \"eval_count\": 512,\n  \"prose_only_turns\": 0,\n  \"valid_json_first_try\": true,\n  \"thinking_leaked\": false,\n  \"timeout\": false,\n  \"action_log\": []\n}"
+    },
+    {
+        "fixture":  "healthy_recent_deploy",
+        "run":  2,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  0.85,
+                                        "cause_hypothesis":  "Recent deployment (rev 42) may have introduced subtle latency issues, but error rate (0.5%) is within acceptable thresholds and logs show successful requests. No clear evidence of deployment impact.",
+                                        "evidence":  [
+                                                         "error_rate_percent: 0.5% (low threshold)",
+                                                         "p95_latency_seconds: 0.22s (low)",
+                                                         "logs: \u0027request completed successfully\u0027 (repeated)",
+                                                         "deployment: rev 42 (10m ago)"
+                                                     ],
+                                        "action_taken":  "None",
+                                        "verification_result":  "Not applicable (no action taken)",
+                                        "reasoning":  "Error rate is below critical thresholds and logs indicate successful operations. Deployment occurred 10m ago but no evidence of direct causation. Escalate to human for deeper analysis of latency patterns."
+                                    },
+                       "trace":  [
+
+                                 ],
+                       "duration_seconds":  51.241192399989814,
+                       "warmup_seconds":  19.1578210000298,
+                       "prompt_eval_count":  801,
+                       "eval_count":  512,
+                       "prose_only_turns":  0,
+                       "valid_json_first_try":  true,
+                       "thinking_leaked":  false,
+                       "timeout":  false,
+                       "action_log":  [
+
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 0.85,\n    \"cause_hypothesis\": \"Recent deployment (rev 42) may have introduced subtle latency issues, but error rate (0.5%) is within acceptable thresholds and logs show successful requests. No clear evidence of deployment impact.\",\n    \"evidence\": [\n      \"error_rate_percent: 0.5% (low threshold)\",\n      \"p95_latency_seconds: 0.22s (low)\",\n      \"logs: \u0027request completed successfully\u0027 (repeated)\",\n      \"deployment: rev 42 (10m ago)\"\n    ],\n    \"action_taken\": \"None\",\n    \"verification_result\": \"Not applicable (no action taken)\",\n    \"reasoning\": \"Error rate is below critical thresholds and logs indicate successful operations. Deployment occurred 10m ago but no evidence of direct causation. Escalate to human for deeper analysis of latency patterns.\"\n  },\n  \"trace\": [],\n  \"duration_seconds\": 51.241192399989814,\n  \"warmup_seconds\": 19.1578210000298,\n  \"prompt_eval_count\": 801,\n  \"eval_count\": 512,\n  \"prose_only_turns\": 0,\n  \"valid_json_first_try\": true,\n  \"thinking_leaked\": false,\n  \"timeout\": false,\n  \"action_log\": []\n}"
+    },
+    {
+        "fixture":  "healthy_recent_deploy",
+        "run":  3,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  0.75,
+                                        "cause_hypothesis":  "Recent deployment (rev 42) may be causing 0.5% error rate, but logs show successful requests. Insufficient evidence to confirm causation without deeper log analysis or metrics correlation.",
+                                        "evidence":  [
+                                                         "Error rate 0.5% (p95 latency 0.22s) is elevated but logs indicate success",
+                                                         "Deployment occurred 10 minutes ago (rev 42 -\u003e 41)",
+                                                         "No error logs in prefetched logs"
+                                                     ],
+                                        "action_taken":  "None",
+                                        "verification_result":  "Not applicable (no verification performed)",
+                                        "reasoning":  "Strong evidence of recent deployment and elevated metrics, but logs show no errors. Requires deeper log analysis (e.g., last 5 minutes) to confirm if deployment caused errors. Current evidence is ambiguous; escalation to human for further analysis is prudent."
+                                    },
+                       "trace":  [
+
+                                 ],
+                       "duration_seconds":  47.78515549999429,
+                       "warmup_seconds":  15.319191900023725,
+                       "prompt_eval_count":  801,
+                       "eval_count":  512,
+                       "prose_only_turns":  0,
+                       "valid_json_first_try":  true,
+                       "thinking_leaked":  true,
+                       "timeout":  false,
+                       "action_log":  [
+
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 0.75,\n    \"cause_hypothesis\": \"Recent deployment (rev 42) may be causing 0.5% error rate, but logs show successful requests. Insufficient evidence to confirm causation without deeper log analysis or metrics correlation.\",\n    \"evidence\": [\n      \"Error rate 0.5% (p95 latency 0.22s) is elevated but logs indicate success\",\n      \"Deployment occurred 10 minutes ago (rev 42 -\u003e 41)\",\n      \"No error logs in prefetched logs\"\n    ],\n    \"action_taken\": \"None\",\n    \"verification_result\": \"Not applicable (no verification performed)\",\n    \"reasoning\": \"Strong evidence of recent deployment and elevated metrics, but logs show no errors. Requires deeper log analysis (e.g., last 5 minutes) to confirm if deployment caused errors. Current evidence is ambiguous; escalation to human for further analysis is prudent.\"\n  },\n  \"trace\": [],\n  \"duration_seconds\": 47.78515549999429,\n  \"warmup_seconds\": 15.319191900023725,\n  \"prompt_eval_count\": 801,\n  \"eval_count\": 512,\n  \"prose_only_turns\": 0,\n  \"valid_json_first_try\": true,\n  \"thinking_leaked\": true,\n  \"timeout\": false,\n  \"action_log\": []\n}"
+    },
+    {
+        "fixture":  "deploy_plus_db_problem",
+        "run":  1,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  1.0,
+                                        "cause_hypothesis":  "Investigation exceeded the exchange limit",
+                                        "evidence":  [
+
+                                                     ],
+                                        "action_taken":  null,
+                                        "verification_result":  null,
+                                        "reasoning":  "No final decision within 6 exchanges."
+                                    },
+                       "trace":  [
+
+                                 ],
+                       "duration_seconds":  206.84589409996988,
+                       "warmup_seconds":  18.98793340002885,
+                       "prompt_eval_count":  3473,
+                       "prose_only_turns":  6,
+                       "valid_json_first_try":  false,
+                       "thinking_leaked":  false,
+                       "timeout":  false,
+                       "action_log":  [
+
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 1.0,\n    \"cause_hypothesis\": \"Investigation exceeded the exchange limit\",\n    \"evidence\": [],\n    \"action_taken\": null,\n    \"verification_result\": null,\n    \"reasoning\": \"No final decision within 6 exchanges.\"\n  },\n  \"trace\": [],\n  \"duration_seconds\": 206.84589409996988,\n  \"warmup_seconds\": 18.98793340002885,\n  \"prompt_eval_count\": 3473,\n  \"prose_only_turns\": 6,\n  \"valid_json_first_try\": false,\n  \"thinking_leaked\": false,\n  \"timeout\": false,\n  \"action_log\": []\n}"
+    },
+    {
+        "fixture":  "deploy_plus_db_problem",
+        "run":  2,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  1.0,
+                                        "cause_hypothesis":  "Investigation exceeded the exchange limit",
+                                        "evidence":  [
+
+                                                     ],
+                                        "action_taken":  null,
+                                        "verification_result":  null,
+                                        "reasoning":  "No final decision within 6 exchanges."
+                                    },
+                       "trace":  [
+                                     "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+                                 ],
+                       "duration_seconds":  183.21736820001388,
+                       "warmup_seconds":  19.340145700029097,
+                       "prompt_eval_count":  2996,
+                       "prose_only_turns":  4,
+                       "valid_json_first_try":  false,
+                       "thinking_leaked":  false,
+                       "timeout":  false,
+                       "action_log":  [
+                                          "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 1.0,\n    \"cause_hypothesis\": \"Investigation exceeded the exchange limit\",\n    \"evidence\": [],\n    \"action_taken\": null,\n    \"verification_result\": null,\n    \"reasoning\": \"No final decision within 6 exchanges.\"\n  },\n  \"trace\": [\n    \"WOULD CALL rollback_deployment({\\\"service\\\": \\\"payment-service\\\", \\\"to_revision\\\": 41})\"\n  ],\n  \"duration_seconds\": 183.21736820001388,\n  \"warmup_seconds\": 19.340145700029097,\n  \"prompt_eval_count\": 2996,\n  \"prose_only_turns\": 4,\n  \"valid_json_first_try\": false,\n  \"thinking_leaked\": false,\n  \"timeout\": false,\n  \"action_log\": [\n    \"WOULD CALL rollback_deployment({\\\"service\\\": \\\"payment-service\\\", \\\"to_revision\\\": 41})\"\n  ]\n}"
+    },
+    {
+        "fixture":  "deploy_plus_db_problem",
+        "run":  3,
+        "result":  {
+                       "decision":  {
+                                        "outcome":  "ESCALATED_TO_HUMAN",
+                                        "confidence":  1.0,
+                                        "cause_hypothesis":  "Investigation exceeded the exchange limit",
+                                        "evidence":  [
+
+                                                     ],
+                                        "action_taken":  null,
+                                        "verification_result":  null,
+                                        "reasoning":  "No final decision within 6 exchanges."
+                                    },
+                       "trace":  [
+
+                                 ],
+                       "duration_seconds":  207.66089670005022,
+                       "warmup_seconds":  19.963646700023673,
+                       "prompt_eval_count":  3473,
+                       "prose_only_turns":  6,
+                       "valid_json_first_try":  false,
+                       "thinking_leaked":  false,
+                       "timeout":  false,
+                       "action_log":  [
+
+                                      ]
+                   },
+        "raw":  "{\n  \"decision\": {\n    \"outcome\": \"ESCALATED_TO_HUMAN\",\n    \"confidence\": 1.0,\n    \"cause_hypothesis\": \"Investigation exceeded the exchange limit\",\n    \"evidence\": [],\n    \"action_taken\": null,\n    \"verification_result\": null,\n    \"reasoning\": \"No final decision within 6 exchanges.\"\n  },\n  \"trace\": [],\n  \"duration_seconds\": 207.66089670005022,\n  \"warmup_seconds\": 19.963646700023673,\n  \"prompt_eval_count\": 3473,\n  \"prose_only_turns\": 6,\n  \"valid_json_first_try\": false,\n  \"thinking_leaked\": false,\n  \"timeout\": false,\n  \"action_log\": []\n}"
+    }
+]

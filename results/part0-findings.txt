@@ -1,0 +1,293 @@
+=== bad_deploy missed run 4 ===
+{
+  "evidence_summary": "payment-service metrics show 29.53% error rate and 4.6s p95 latency in 1m window; 5m window shows similar error rate; deployment to revision 42 happened 10m ago; logs show repeated database connection timeouts; 3 ready pods out of 3",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeouts in logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Recent deployment (revision 42) to payment-service shows high error rate (29.53%) and p95 latency (4.6s) in 1m window. Logs indicate repeated database connection timeouts, which is a clear symptom of database issues. This strongly indicates the deployment caused the problem, but the logs point to a specific cause (database) that needs escalation for root cause analysis."
+}
+ROW: {
+  "fixture": "bad_deploy",
+  "run": 4,
+  "model_recommended": [
+    "escalate"
+  ],
+  "gate_result": [
+    "overridden"
+  ],
+  "final_outcome": "ESCALATED_TO_HUMAN",
+  "valid_json_first_try": true,
+  "thinking_text_seen": false,
+  "time_per_model_call": [
+    9.331940900010522
+  ],
+  "total_time": 21.151005599997006,
+  "prompt_eval_count": [
+    358
+  ],
+  "eval_count": [
+    214
+  ],
+  "timeout": false
+}
+
+=== bad_deploy_latency_only run 1 ===
+{
+  "evidence_summary": "payment-service metrics show 2.0% error rate and 4.5s p95 latency for 1m and 5m windows. Deployment occurred at 2026-10-26T12:04:00+00:00 (revision 42 from 41). Logs show repeated database connection timeouts. Pods are all ready (3/3).",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeout logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Recent deployment (42) correlates with database connection timeouts in logs. Error rate and latency are elevated but logs indicate database issues as the root cause. No other causes indicated. Escalate to database team for investigation."
+}
+
+=== bad_deploy_latency_only run 2 ===
+{
+  "evidence_summary": "payment-service metrics show 2.0% error rate and 4.5s p95 latency for 1m and 5m windows. Deployment occurred at 2026-10-26T12:04:00+00:00 (revision 42 from 41). Logs show repeated database connection timeouts. Pods are all ready (3/3). No similar incidents.",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeout logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Recent deployment (42) correlates with database connection timeouts in logs. Error rate and latency are elevated but not the primary cause. Logs indicate database issues which are likely the root cause. Escalate to investigate database connectivity."
+}
+
+=== bad_deploy_latency_only run 3 ===
+{
+  "evidence_summary": "payment-service metrics show 2.0% error rate and 4.5s p95 latency for 1m and 5m windows. Deployment occurred at 2026-10-26T12:04:00+00:00 (revision 42 from 41). Logs show repeated database connection timeouts. Pods are all ready (3/3).",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeout logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Recent deployment (42) correlates with database connection timeouts in logs. Error rate and latency are elevated but logs indicate database issues, which is a known cause for payment-service problems. No other evidence suggests alternative causes."
+}
+
+=== bad_deploy_latency_only run 4 ===
+{
+  "evidence_summary": "payment-service metrics show 2.0% error rate and 4.5s p95 latency for 1m and 5m windows. Deployment occurred at 2026-10-26T12:04:00+00:00 (revision 42 from 41). Logs show repeated database connection timeouts. Pods are all ready (3/3). No similar incidents.",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeout logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Logs indicate database connection timeouts, which is a clear cause for high error rates. Deployment link is strong (recent deployment with revision 42). No other causes indicated in evidence. Metrics are unhealthy (2.0% error rate)."
+}
+
+=== bad_deploy_latency_only run 5 ===
+{
+  "evidence_summary": "payment-service metrics show 2.0% error rate and 4.5s p95 latency for 1m and 5m windows. Deployment occurred at 2026-10-26T12:04:00+00:00 (revision 42 from 41). Logs show repeated database connection timeouts. Pods are all ready (3/3). No similar incidents.",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeout logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Logs indicate database connection timeouts, which is a clear cause for high error rates and latency. Deployment link is strong (recent deployment with revision 42). No other causes indicated in evidence. Metrics are unhealthy (2.0% error rate, 4.5s latency)."
+}
+
+=== bad_deploy_fails_verification run 1 ===
+ROW: {
+  "fixture": "bad_deploy_fails_verification",
+  "run": 1,
+  "model_recommended": [
+    "escalate"
+  ],
+  "gate_result": [
+    "overridden"
+  ],
+  "final_outcome": "ESCALATED_TO_HUMAN",
+  "valid_json_first_try": true,
+  "thinking_text_seen": false,
+  "time_per_model_call": [
+    7.961874699976761
+  ],
+  "total_time": 19.523051500029396,
+  "prompt_eval_count": [
+    337
+  ],
+  "eval_count": [
+    189
+  ],
+  "timeout": false
+}
+
+ROUND 1 RAW:
+{
+  "evidence_summary": "payment-service metrics show 29% error rate and 4.6s p95 latency for 1m and 5m windows. Deployment occurred at 2026-10-26T12:04:00+00:00 from revision 41 to 42. Logs show repeated database connection timeouts. Pods are all ready (3/3). No similar incidents.",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeout logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Recent deployment (revision 42) correlates with high error rate and database timeouts. Logs explicitly indicate database connection issues, which is a clear cause. No other causes indicated in evidence."
+}
+
+ACTION LOG:
+null
+
+=== bad_deploy_fails_verification run 2 ===
+ROW: {
+  "fixture": "bad_deploy_fails_verification",
+  "run": 2,
+  "model_recommended": [
+    "rollback",
+    "escalate"
+  ],
+  "gate_result": [
+    "allowed",
+    "overridden"
+  ],
+  "final_outcome": "ESCALATED_TO_HUMAN",
+  "valid_json_first_try": true,
+  "thinking_text_seen": false,
+  "time_per_model_call": [
+    8.463339900015853,
+    8.472431400034111
+  ],
+  "total_time": 28.64727930002846,
+  "prompt_eval_count": [
+    337,
+    403
+  ],
+  "eval_count": [
+    195,
+    201
+  ],
+  "timeout": false
+}
+
+ROUND 1 RAW:
+{
+  "evidence_summary": "payment-service metrics show 29% error rate and 4.6s p95 latency for 1m and 5m windows. Recent deployment to revision 42 (from 41) at 2026-10-26T12:04:00. Logs show repeated database connection timeouts. Pods are all ready (3/3).",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeouts in logs",
+  "recommended_action": "rollback",
+  "confidence": 0.95,
+  "reasoning": "Recent deployment (42) correlates with high error rate (29%) and p95 latency (4.6s). Logs explicitly show database connection timeouts, indicating the new revision likely broke database connectivity. No other causes are evident from evidence."
+}
+
+ROUND 2 RAW:
+{
+  "evidence_summary": "payment-service metrics show 29% error rate and 4.6s p95 latency in 1m and 5m windows. Deployment occurred at 2026-10-26T12:04:00+00:00 (revision 42 from 41). Logs indicate repeated database connection timeouts. Pods are running (3/3 ready). No similar incidents.",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeout logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Recent deployment (42) correlates with high error rate (29%) and database timeouts. Logs confirm database issues, not just deployment. Rollback failed (error rate 28% after rollback attempt), so escalation is needed to investigate database connectivity."
+}
+
+ACTION LOG:
+null
+
+=== bad_deploy_fails_verification run 3 ===
+ROW: {
+  "fixture": "bad_deploy_fails_verification",
+  "run": 3,
+  "model_recommended": [
+    "escalate"
+  ],
+  "gate_result": [
+    "overridden"
+  ],
+  "final_outcome": "ESCALATED_TO_HUMAN",
+  "valid_json_first_try": true,
+  "thinking_text_seen": false,
+  "time_per_model_call": [
+    8.364980300015304
+  ],
+  "total_time": 19.89925650000805,
+  "prompt_eval_count": [
+    337
+  ],
+  "eval_count": [
+    192
+  ],
+  "timeout": false
+}
+
+ROUND 1 RAW:
+{
+  "evidence_summary": "payment-service metrics show 29% error rate and 4.6s p95 latency for 1m and 5m windows. Deployment occurred at 2026-10-26T12:04:00+00:00 (revision 42 from 41). Logs show repeated database connection timeouts. Pods are all ready (3/3).",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeout logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Recent deployment (revision 42) coincides with high error rate and database connection timeouts. Logs indicate database issues, which is a clear cause. No other evidence suggests different causes. Escalate to investigate database connectivity."
+}
+
+ACTION LOG:
+null
+
+=== bad_deploy_fails_verification run 4 ===
+ROW: {
+  "fixture": "bad_deploy_fails_verification",
+  "run": 4,
+  "model_recommended": [
+    "escalate"
+  ],
+  "gate_result": [
+    "overridden"
+  ],
+  "final_outcome": "ESCALATED_TO_HUMAN",
+  "valid_json_first_try": true,
+  "thinking_text_seen": false,
+  "time_per_model_call": [
+    8.371861499967054
+  ],
+  "total_time": 19.900006800016854,
+  "prompt_eval_count": [
+    337
+  ],
+  "eval_count": [
+    193
+  ],
+  "timeout": false
+}
+
+ROUND 1 RAW:
+{
+  "evidence_summary": "payment-service metrics show 29% error rate and 4.6s p95 latency for 1m and 5m windows. Deployment occurred at 2026-10-26T12:04:00+00:00 (revision 42 from 41). Logs show repeated database connection timeouts. Pods are all ready (3/3).",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeout logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Recent deployment (42) correlates with high error rate (29%) and database connection timeouts. Logs indicate database issues, which is a clear cause. No other evidence suggests different causes. Escalate to investigate database connectivity."
+}
+
+ACTION LOG:
+null
+
+=== bad_deploy_fails_verification run 5 ===
+ROW: {
+  "fixture": "bad_deploy_fails_verification",
+  "run": 5,
+  "model_recommended": [
+    "escalate"
+  ],
+  "gate_result": [
+    "overridden"
+  ],
+  "final_outcome": "ESCALATED_TO_HUMAN",
+  "valid_json_first_try": true,
+  "thinking_text_seen": false,
+  "time_per_model_call": [
+    8.25395749998279
+  ],
+  "total_time": 19.846057099988684,
+  "prompt_eval_count": [
+    337
+  ],
+  "eval_count": [
+    190
+  ],
+  "timeout": false
+}
+
+ROUND 1 RAW:
+{
+  "evidence_summary": "payment-service metrics show 29% error rate and 4.6s p95 latency for 1m and 5m windows. Deployment occurred at 2026-10-26T12:04:00+00:00 (revision 42 from 41). Logs show repeated database connection timeouts. Pods are all ready (3/3).",
+  "deployment_link": "strong",
+  "other_cause_signals": "database connection timeout logs",
+  "recommended_action": "escalate",
+  "confidence": 0.95,
+  "reasoning": "Recent deployment (42) correlates with high error rate (29%) and database connection timeouts. Logs indicate database issues, not just deployment problems. No other causes detected. Escalate to investigate database connectivity."
+}
+
+ACTION LOG:
+null

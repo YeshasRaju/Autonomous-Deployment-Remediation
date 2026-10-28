@@ -66,6 +66,28 @@ def query_prometheus(query: str) -> list[dict[str, Any]]:
     return payload.get("data", {}).get("result", [])
 
 
+def query_prometheus_range(query: str, start: datetime, end: datetime,
+                           step_seconds: int) -> list[dict[str, Any]]:
+    try:
+        response = requests.get(
+            f"{DEFAULT_PROMETHEUS_URL.rstrip('/')}/api/v1/query_range",
+            params={
+                "query": query,
+                "start": start.timestamp(),
+                "end": end.timestamp(),
+                "step": step_seconds,
+            },
+            timeout=10,
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except (requests.RequestException, ValueError) as error:
+        raise ToolError(f"Prometheus range query failed: {error}") from error
+    if payload.get("status") != "success":
+        raise ToolError(f"Prometheus range query was not successful: {payload}")
+    return payload.get("data", {}).get("result", [])
+
+
 def scalar_result(results: list[dict[str, Any]]) -> float | None:
     if not results:
         return None
@@ -110,25 +132,29 @@ def action_result(action: str, operation: Callable[[], dict[str, Any]]) -> dict[
 
 
 @mcp.tool()
-def get_service_metrics(service: str, window_minutes: int = 5) -> dict[str, Any]:
+def get_service_metrics(service: str, window_minutes: int = 5,
+                        offset_minutes: int = 0) -> dict[str, Any]:
     """Return error rate and latency metrics for an approved service."""
     validate_service(service)
     if window_minutes < 1:
         raise ToolError("window_minutes must be at least 1")
+    if not isinstance(offset_minutes, int) or not 0 <= offset_minutes <= 60:
+        raise ToolError("offset_minutes must be an integer between 0 and 60")
     metric = "payment_service_requests_total"
     window = f"{window_minutes}m"
+    offset = f" offset {offset_minutes}m" if offset_minutes else ""
     error_query = (
-        f'sum(rate({metric}{{status="500"}}[{window}])) '
-        f"/ sum(rate({metric}[{window}]))"
+        f'(sum(rate({metric}{{status="500"}}[{window}]{offset})) or vector(0)) '
+        f"/ sum(rate({metric}[{window}]{offset}))"
     )
     p95_query = (
         "histogram_quantile(0.95, "
-        f"sum by (le) (rate(payment_service_request_duration_seconds_bucket[{window}]))"
+        f"sum by (le) (rate(payment_service_request_duration_seconds_bucket[{window}]{offset}))"
         ")"
     )
     avg_query = (
-        f"sum(rate(payment_service_request_duration_seconds_sum[{window}])) "
-        f"/ sum(rate(payment_service_request_duration_seconds_count[{window}]))"
+        f"sum(rate(payment_service_request_duration_seconds_sum[{window}]{offset})) "
+        f"/ sum(rate(payment_service_request_duration_seconds_count[{window}]{offset}))"
     )
     error_rate = scalar_result(query_prometheus(error_query))
     p95_seconds = scalar_result(query_prometheus(p95_query))
@@ -136,11 +162,68 @@ def get_service_metrics(service: str, window_minutes: int = 5) -> dict[str, Any]
     return {
         "service": service,
         "window_minutes": window_minutes,
-        "error_rate": error_rate or 0.0,
-        "error_rate_percent": (error_rate or 0.0) * 100,
+        "offset_minutes": offset_minutes,
+        "error_rate": error_rate,
+        "error_rate_percent": error_rate * 100 if error_rate is not None else None,
         "p95_latency_seconds": p95_seconds,
         "avg_latency_seconds": avg_seconds,
         "no_data": error_rate is None,
+    }
+
+
+@mcp.tool()
+def get_metric_history(service: str, minutes: int = 5,
+                       step_seconds: int = 30) -> dict[str, Any]:
+    """Return bounded Prometheus history for the approved service."""
+    validate_service(service)
+    if not isinstance(minutes, int) or not 5 <= minutes <= 60:
+        raise ToolError("minutes must be an integer between 5 and 60")
+    if not isinstance(step_seconds, int) or not 15 <= step_seconds <= 120:
+        raise ToolError("step_seconds must be an integer between 15 and 120")
+    metric = "payment_service_requests_total"
+    queries = {
+        "error_rate_percent": (
+            f'(sum(rate({metric}{{status="500"}}[1m])) or vector(0)) '
+            f"/ sum(rate({metric}[1m]))"
+        ),
+        "request_rate_per_second": f"sum(rate({metric}[1m]))",
+        "p95_latency_seconds": (
+            "histogram_quantile(0.95, "
+            "sum by (le) (rate(payment_service_request_duration_seconds_bucket[1m])))"
+        ),
+    }
+    end = datetime.now(timezone.utc)
+    start = end - timedelta(minutes=minutes)
+
+    def series(query: str, percent: bool = False) -> list[dict[str, float]]:
+        results = query_prometheus_range(query, start, end, step_seconds)
+        if not results:
+            return []
+        values = results[0].get("values", [])
+        output = []
+        for point in values:
+            if len(point) < 2:
+                continue
+            try:
+                timestamp = float(point[0])
+                value = float(point[1])
+            except (TypeError, ValueError) as error:
+                raise ToolError(f"unexpected Prometheus range result: {point}") from error
+            if math.isfinite(value):
+                output.append({"timestamp": timestamp, "value": value * 100 if percent else value})
+        return output
+
+    history = {
+        "error_rate_percent": series(queries["error_rate_percent"], percent=True),
+        "request_rate_per_second": series(queries["request_rate_per_second"]),
+        "p95_latency_seconds": series(queries["p95_latency_seconds"]),
+    }
+    return {
+        "service": service,
+        "minutes": minutes,
+        "step_seconds": step_seconds,
+        **history,
+        "no_data": all(not series_values for series_values in history.values()),
     }
 
 
@@ -280,6 +363,12 @@ def get_pod_status(service: str) -> list[dict[str, Any]]:
             "status": status.get("phase"),
             "restart_count": sum(container.get("restartCount", 0) for container in containers),
             "ready": bool(containers) and all(container.get("ready", False) for container in containers),
+            "last_state_reasons": [
+                state.get("reason")
+                for container in containers
+                for state in (container.get("lastState", {}).values() or [])
+                if state.get("reason")
+            ],
         })
     return statuses
 

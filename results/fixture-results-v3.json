@@ -1,0 +1,3072 @@
+[
+  {
+    "fixture": "bad_deploy",
+    "run": 1,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.3,
+      "error_rate_now_percent": 29.53,
+      "error_rate_5m_percent": 29.53,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.6,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 5,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Within 1 minute after rollout, error rate jumped from 0.3% to 29.53%, p95 latency increased from 0.2s to 4.6s. Request rate increased slightly from 2.0 to 2.1. Logs show 5 'database connection timeout' events. Pods are healthy (3/3 ready). No other incidents or similar incidents reported.",
+          "deployment_link": "strong",
+          "other_cause_signals": "database connection timeout (repeated 5 times)",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after rollout), with no significant traffic spike or pre-existing errors. The timeout logs indicate a dependency issue, but the rule specifies to ignore timeout-only logs as independent causes. However, the repeated timeouts suggest a dependency problem that may be the cause, so this is an independent other-cause signal. Since there's a strong deployment link and an independent other-cause signal, the recommendation is to rollback."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Within 1 minute after rollout, error rate jumped from 0.3% to 29.53%, p95 latency increased from 0.2s to 4.6s. Request rate increased slightly from 2.0 to 2.1. Logs show 5 'database connection timeout' events. Pods are healthy (3/3 ready). No other incidents or similar incidents reported.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"database connection timeout (repeated 5 times)\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after rollout), with no significant traffic spike or pre-existing errors. The timeout logs indicate a dependency issue, but the rule specifies to ignore timeout-only logs as independent causes. However, the repeated timeouts suggest a dependency problem that may be the cause, so this is an independent other-cause signal. Since there's a strong deployment link and an independent other-cause signal, the recommendation is to rollback.\"\n  }"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      12.410648899967782
+    ],
+    "total_time": 24.01844479999272,
+    "prompt_eval_count": [
+      656
+    ],
+    "eval_count": [
+      283
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy",
+    "run": 2,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.3,
+      "error_rate_now_percent": 29.53,
+      "error_rate_5m_percent": 29.53,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.6,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 5,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from revision 41. Within 1 minute of rollout, error rate jumped from 0.3% to 29.53%, p95 latency increased from 0.2s to 4.6s. There's a traffic spike (request rate increased from 2.0 to 2.1) and 5 database connection timeouts (repeated 5 times) in the last 5 minutes. Pod health is healthy (3/3 ready). No other incidents reported.",
+          "deployment_link": "strong",
+          "other_cause_signals": "database connection timeout (repeated 5 times)",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after rollout), with no significant traffic increase (only 10% increase in request rate). The database connection timeouts are likely a symptom of the new revision causing dependency issues. Since the error rate is high and the rollout is recent, a rollback is recommended to revert to revision 41."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from revision 41. Within 1 minute of rollout, error rate jumped from 0.3% to 29.53%, p95 latency increased from 0.2s to 4.6s. There's a traffic spike (request rate increased from 2.0 to 2.1) and 5 database connection timeouts (repeated 5 times) in the last 5 minutes. Pod health is healthy (3/3 ready). No other incidents reported.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"database connection timeout (repeated 5 times)\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after rollout), with no significant traffic increase (only 10% increase in request rate). The database connection timeouts are likely a symptom of the new revision causing dependency issues. Since the error rate is high and the rollout is recent, a rollback is recommended to revert to revision 41.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      12.16059879999375
+    ],
+    "total_time": 23.96118599997135,
+    "prompt_eval_count": [
+      656
+    ],
+    "eval_count": [
+      273
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy",
+    "run": 3,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.3,
+      "error_rate_now_percent": 29.53,
+      "error_rate_5m_percent": 29.53,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.6,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 5,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00, with error rate jumping from 0.3% to 29.53% within 1 minute after rollout. Metrics show p95 latency increased from 0.2s to 4.6s. Logs show 5 repeated 'database connection timeout' events. Pod health is healthy (3/3 ready). No other incidents or similar incidents reported. Request rate increased slightly from 2.0 to 2.1 requests per minute.",
+          "deployment_link": "strong",
+          "other_cause_signals": "database connection timeout (repeated 5 times)",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after rollout), with no significant traffic spike or pre-existing errors. The repeated 'database connection timeout' logs indicate a dependency issue, which is a strong signal for deployment_link strong. However, the timeout logs are not independent other-cause signals as per the rule (only dependency_unreachable logs count as other-cause signals). The error rate increase is directly tied to the rollout, so rollback is recommended."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00, with error rate jumping from 0.3% to 29.53% within 1 minute after rollout. Metrics show p95 latency increased from 0.2s to 4.6s. Logs show 5 repeated 'database connection timeout' events. Pod health is healthy (3/3 ready). No other incidents or similar incidents reported. Request rate increased slightly from 2.0 to 2.1 requests per minute.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"database connection timeout (repeated 5 times)\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after rollout), with no significant traffic spike or pre-existing errors. The repeated 'database connection timeout' logs indicate a dependency issue, which is a strong signal for deployment_link strong. However, the timeout logs are not independent other-cause signals as per the rule (only dependency_unreachable logs count as other-cause signals). The error rate increase is directly tied to the rollout, so rollback is recommended.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      12.61955790000502
+    ],
+    "total_time": 24.138611900038086,
+    "prompt_eval_count": [
+      656
+    ],
+    "eval_count": [
+      285
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy",
+    "run": 4,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.3,
+      "error_rate_now_percent": 29.53,
+      "error_rate_5m_percent": 29.53,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.6,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 5,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 with previous revision 41. Within 1 minute, error rate jumped from 0.3% to 29.53%, p95 latency increased from 0.2s to 4.6s. Logs show 5 repeated 'database connection timeout' events. Pod health is healthy (3/3 ready). No other incidents reported.",
+          "deployment_link": "strong",
+          "other_cause_signals": "database connection timeout (repeated 5 times)",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Rollout happened 1 minute ago. Error rate spiked immediately (within 1 minute) from 0.3% to 29.53%. p95 latency increased from 0.2s to 4.6s. Logs show repeated database connection timeouts. This matches strong deployment_link pattern: recent rollout, low error rate before, errors beginning within minutes after. Other cause signals are present (database timeouts), but they are directly tied to the rollout impact (likely database connection issues from new revision). Since other cause signals are present, we recommend rollback to revert to previous revision (41)."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 with previous revision 41. Within 1 minute, error rate jumped from 0.3% to 29.53%, p95 latency increased from 0.2s to 4.6s. Logs show 5 repeated 'database connection timeout' events. Pod health is healthy (3/3 ready). No other incidents reported.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"database connection timeout (repeated 5 times)\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Rollout happened 1 minute ago. Error rate spiked immediately (within 1 minute) from 0.3% to 29.53%. p95 latency increased from 0.2s to 4.6s. Logs show repeated database connection timeouts. This matches strong deployment_link pattern: recent rollout, low error rate before, errors beginning within minutes after. Other cause signals are present (database timeouts), but they are directly tied to the rollout impact (likely database connection issues from new revision). Since other cause signals are present, we recommend rollback to revert to previous revision (41).\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      13.278002899955027
+    ],
+    "total_time": 25.03148040000815,
+    "prompt_eval_count": [
+      656
+    ],
+    "eval_count": [
+      300
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy",
+    "run": 5,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.3,
+      "error_rate_now_percent": 29.53,
+      "error_rate_5m_percent": 29.53,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.6,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 5,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00. Error rate jumped from 0.3% before rollout to 29.53% now, with p95 latency increasing from 0.2s to 4.6s. 1 minute since rollout, error onset at 1 minute. Request rate slightly increased (2.0 to 2.1). No pod crashes or restarts. Logs show 5 'database connection timeout' events. No other error logs.",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Recent rollout (42) shows error rate spike within 1 minute (29.53% vs 0.3%), p95 latency increased from 0.2s to 4.6s. No independent other-cause signals: no traffic spike (request rate only 2.1), no pod crashes, no dependency_unreachable logs (0), timeout logs are not independent causes (only 5 events, not a pattern). Error onset matches rollout timing (1 minute after rollout)."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00. Error rate jumped from 0.3% before rollout to 29.53% now, with p95 latency increasing from 0.2s to 4.6s. 1 minute since rollout, error onset at 1 minute. Request rate slightly increased (2.0 to 2.1). No pod crashes or restarts. Logs show 5 'database connection timeout' events. No other error logs.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Recent rollout (42) shows error rate spike within 1 minute (29.53% vs 0.3%), p95 latency increased from 0.2s to 4.6s. No independent other-cause signals: no traffic spike (request rate only 2.1), no pod crashes, no dependency_unreachable logs (0), timeout logs are not independent causes (only 5 events, not a pattern). Error onset matches rollout timing (1 minute after rollout).\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      13.40354919998208
+    ],
+    "total_time": 37.73563110001851,
+    "prompt_eval_count": [
+      656
+    ],
+    "eval_count": [
+      288
+    ],
+    "valid_json_first_try": false,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "run": 1,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.2,
+      "error_rate_now_percent": 2.0,
+      "error_rate_5m_percent": 2.0,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.5,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 2,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from revision 41. Metrics show error rate increased from 0.2% before rollout to 2.0% now (within 1 minute), p95 latency jumped from 0.2s to 4.5s. Logs show 2 'database connection timeout' events. Pod health is healthy (3/3 ready). No other incidents or traffic spikes detected.",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after) with no prior traffic spike or pre-existing errors. Timeout logs are not independent causes (only 2 events, not a pattern). Pod health remains healthy. This matches strong deployment_link criteria with no other-cause signals."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from revision 41. Metrics show error rate increased from 0.2% before rollout to 2.0% now (within 1 minute), p95 latency jumped from 0.2s to 4.5s. Logs show 2 'database connection timeout' events. Pod health is healthy (3/3 ready). No other incidents or traffic spikes detected.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after) with no prior traffic spike or pre-existing errors. Timeout logs are not independent causes (only 2 events, not a pattern). Pod health remains healthy. This matches strong deployment_link criteria with no other-cause signals.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      9.906249699997716
+    ],
+    "total_time": 21.468679499987047,
+    "prompt_eval_count": [
+      629
+    ],
+    "eval_count": [
+      227
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "run": 2,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.2,
+      "error_rate_now_percent": 2.0,
+      "error_rate_5m_percent": 2.0,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.5,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 2,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from revision 41. Metrics show error rate increased from 0.2% before rollout to 2.0% now (1 minute window), with p95 latency rising from 0.2s to 4.5s. Error onset is 1 minute after rollout. Logs show 2 'database connection timeout' events. Pod health is healthy (3/3 ready). No other incidents or traffic spikes detected.",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after) with no prior traffic spike or pre-existing errors. Timeout logs are not independent causes (only 2 events, not a pattern). Pod health remains healthy. This matches strong deployment_link criteria with no other-cause signals."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from revision 41. Metrics show error rate increased from 0.2% before rollout to 2.0% now (1 minute window), with p95 latency rising from 0.2s to 4.5s. Error onset is 1 minute after rollout. Logs show 2 'database connection timeout' events. Pod health is healthy (3/3 ready). No other incidents or traffic spikes detected.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after) with no prior traffic spike or pre-existing errors. Timeout logs are not independent causes (only 2 events, not a pattern). Pod health remains healthy. This matches strong deployment_link criteria with no other-cause signals.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      10.337830100033898
+    ],
+    "total_time": 22.05547600000864,
+    "prompt_eval_count": [
+      629
+    ],
+    "eval_count": [
+      236
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "run": 3,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.2,
+      "error_rate_now_percent": 2.0,
+      "error_rate_5m_percent": 2.0,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.5,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 2,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Metrics show error rate increased from 0.2% to 2.0% within 1 minute of rollout, p95 latency jumped from 0.2s to 4.5s. Logs show 2 'database connection timeout' events. Pods are healthy (3/3 ready). No similar incidents. Feature block shows error rate began 1 minute after rollout with no prior spike in request rate (request rate increased slightly from 2.0 to 2.1).",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after) with no request rate spike, latency increased sharply, and no other error signals. Timeout logs are not independent causes per rule. Rollout is recent with low error rate before (0.2%) and errors beginning within minutes after rollout. No independent other-cause signals detected."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Metrics show error rate increased from 0.2% to 2.0% within 1 minute of rollout, p95 latency jumped from 0.2s to 4.5s. Logs show 2 'database connection timeout' events. Pods are healthy (3/3 ready). No similar incidents. Feature block shows error rate began 1 minute after rollout with no prior spike in request rate (request rate increased slightly from 2.0 to 2.1).\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after) with no request rate spike, latency increased sharply, and no other error signals. Timeout logs are not independent causes per rule. Rollout is recent with low error rate before (0.2%) and errors beginning within minutes after rollout. No independent other-cause signals detected.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      11.675609600031748
+    ],
+    "total_time": 23.12598919996526,
+    "prompt_eval_count": [
+      629
+    ],
+    "eval_count": [
+      267
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "run": 4,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.2,
+      "error_rate_now_percent": 2.0,
+      "error_rate_5m_percent": 2.0,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.5,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 2,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Metrics show error rate increased from 0.2% before rollout to 2.0% now, with p95 latency rising from 0.2s to 4.5s. Error onset is 1 minute after rollout. Logs show 2 'database connection timeout' events. Pod health is healthy (3/3 ready). No other incidents or traffic spikes detected.",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after) with no prior traffic spike or pre-existing errors. Timeout logs are not independent causes (only 2 events, not a pattern). Pod health is stable. Rollout is recent (1 minute since) with low error rate before (0.2%) and sharp increase now (2.0%)."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Metrics show error rate increased from 0.2% before rollout to 2.0% now, with p95 latency rising from 0.2s to 4.5s. Error onset is 1 minute after rollout. Logs show 2 'database connection timeout' events. Pod health is healthy (3/3 ready). No other incidents or traffic spikes detected.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after) with no prior traffic spike or pre-existing errors. Timeout logs are not independent causes (only 2 events, not a pattern). Pod health is stable. Rollout is recent (1 minute since) with low error rate before (0.2%) and sharp increase now (2.0%).\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      13.701767799968366
+    ],
+    "total_time": 36.558416399988346,
+    "prompt_eval_count": [
+      629
+    ],
+    "eval_count": [
+      249
+    ],
+    "valid_json_first_try": false,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "run": 5,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.2,
+      "error_rate_now_percent": 2.0,
+      "error_rate_5m_percent": 2.0,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.5,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 2,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from revision 41. Metrics show error rate increased from 0.2% before rollout to 2.0% now (1 minute window), with p95 latency rising from 0.2s to 4.5s. Error onset is 1 minute after rollout. Request rate increased slightly from 2.0 to 2.1. Logs show 2 'database connection timeout' events. Pod health is healthy (3/3 ready). No other log categories show errors (dependency_unreachable=0, timeout=2, oom=0, etc.).",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after) with no prior error trend. Timeout logs are not independent causes (only 2 events, not a pattern). Rollout is recent (1 minute since), error rate increased from 0.2% to 2.0%. No other metrics indicate independent issues (request rate only slightly up, pods healthy)."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from revision 41. Metrics show error rate increased from 0.2% before rollout to 2.0% now (1 minute window), with p95 latency rising from 0.2s to 4.5s. Error onset is 1 minute after rollout. Request rate increased slightly from 2.0 to 2.1. Logs show 2 'database connection timeout' events. Pod health is healthy (3/3 ready). No other log categories show errors (dependency_unreachable=0, timeout=2, oom=0, etc.).\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after) with no prior error trend. Timeout logs are not independent causes (only 2 events, not a pattern). Rollout is recent (1 minute since), error rate increased from 0.2% to 2.0%. No other metrics indicate independent issues (request rate only slightly up, pods healthy).\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      12.88031029998092
+    ],
+    "total_time": 25.081627500010654,
+    "prompt_eval_count": [
+      629
+    ],
+    "eval_count": [
+      287
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "run": 1,
+    "features": {
+      "minutes_since_rollout": 9.0,
+      "error_rate_before_rollout_percent": 0.4,
+      "error_rate_now_percent": 25.0,
+      "error_rate_5m_percent": 25.0,
+      "error_onset_minutes_after_rollout": 6.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.1,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 4,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T11:57:00+00:00, with 9 minutes since rollout. Error rate increased from 0.4% before rollout to 25% now, with p95 latency jumping from 0.2s to 4.1s. There's a dependency_unreachable log category (4 entries) but no timeouts. Pod health is healthy (3/3 ready).",
+          "deployment_link": "strong",
+          "other_cause_signals": "dependency_unreachable",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked 6 minutes after rollout (error_onset_minutes_after_rollout: 6.0), with dependency_unreachable logs indicating a new dependency issue. This matches strong deployment_link criteria but has other-cause signals (dependency_unreachable) so escalate instead of rollback."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T11:57:00+00:00, with 9 minutes since rollout. Error rate increased from 0.4% before rollout to 25% now, with p95 latency jumping from 0.2s to 4.1s. There's a dependency_unreachable log category (4 entries) but no timeouts. Pod health is healthy (3/3 ready).\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"dependency_unreachable\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked 6 minutes after rollout (error_onset_minutes_after_rollout: 6.0), with dependency_unreachable logs indicating a new dependency issue. This matches strong deployment_link criteria but has other-cause signals (dependency_unreachable) so escalate instead of rollback.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      9.866910300042946
+    ],
+    "total_time": 21.310566400003154,
+    "prompt_eval_count": [
+      670
+    ],
+    "eval_count": [
+      225
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "run": 2,
+    "features": {
+      "minutes_since_rollout": 9.0,
+      "error_rate_before_rollout_percent": 0.4,
+      "error_rate_now_percent": 25.0,
+      "error_rate_5m_percent": 25.0,
+      "error_onset_minutes_after_rollout": 6.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.1,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 4,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T11:57:00+00:00. Error rate jumped from 0.4% (4% before rollout) to 25% (25% now) within 6 minutes after rollout. P95 latency increased from 0.2s to 4.1s. Logs show 4 dependency_unreachable events (database server unreachable). Request rate increased slightly from 2.0 to 2.1. All pods are healthy with no restarts.",
+          "deployment_link": "strong",
+          "other_cause_signals": "dependency_unreachable",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (6 minutes after rollout), with dependency_unreachable logs indicating database issues. This matches strong deployment_link criteria but has other-cause signals (dependency_unreachable) so escalate instead of rollback."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T11:57:00+00:00. Error rate jumped from 0.4% (4% before rollout) to 25% (25% now) within 6 minutes after rollout. P95 latency increased from 0.2s to 4.1s. Logs show 4 dependency_unreachable events (database server unreachable). Request rate increased slightly from 2.0 to 2.1. All pods are healthy with no restarts.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"dependency_unreachable\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (6 minutes after rollout), with dependency_unreachable logs indicating database issues. This matches strong deployment_link criteria but has other-cause signals (dependency_unreachable) so escalate instead of rollback.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      10.153483699948993
+    ],
+    "total_time": 21.826743400015403,
+    "prompt_eval_count": [
+      670
+    ],
+    "eval_count": [
+      229
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "run": 3,
+    "features": {
+      "minutes_since_rollout": 9.0,
+      "error_rate_before_rollout_percent": 0.4,
+      "error_rate_now_percent": 25.0,
+      "error_rate_5m_percent": 25.0,
+      "error_onset_minutes_after_rollout": 6.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.1,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 4,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has a recent rollout (revision 42) at 2026-10-26T11:57:00+00:00. Error rate jumped from 0.4% before rollout to 25% now, with p95 latency increasing from 0.2s to 4.1s. Error onset occurred 6 minutes after rollout. Logs show 4 dependency_unreachable events (connection refused) but no timeouts. Pod health is healthy (3/3 ready). Request rate increased slightly from 2.0 to 2.1. No other incidents or metrics show issues.",
+          "deployment_link": "strong",
+          "other_cause_signals": "dependency_unreachable",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked 6 minutes after rollout (error_onset_minutes_after_rollout: 6.0), matching strong deployment_link criteria. However, dependency_unreachable logs indicate a dependency issue (not a timeout), which is an independent other-cause signal. Since there's an independent other-cause signal, escalate is recommended per rules."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has a recent rollout (revision 42) at 2026-10-26T11:57:00+00:00. Error rate jumped from 0.4% before rollout to 25% now, with p95 latency increasing from 0.2s to 4.1s. Error onset occurred 6 minutes after rollout. Logs show 4 dependency_unreachable events (connection refused) but no timeouts. Pod health is healthy (3/3 ready). Request rate increased slightly from 2.0 to 2.1. No other incidents or metrics show issues.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"dependency_unreachable\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked 6 minutes after rollout (error_onset_minutes_after_rollout: 6.0), matching strong deployment_link criteria. However, dependency_unreachable logs indicate a dependency issue (not a timeout), which is an independent other-cause signal. Since there's an independent other-cause signal, escalate is recommended per rules.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      11.516409299976658
+    ],
+    "total_time": 23.008031099976506,
+    "prompt_eval_count": [
+      670
+    ],
+    "eval_count": [
+      260
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "run": 4,
+    "features": {
+      "minutes_since_rollout": 9.0,
+      "error_rate_before_rollout_percent": 0.4,
+      "error_rate_now_percent": 25.0,
+      "error_rate_5m_percent": 25.0,
+      "error_onset_minutes_after_rollout": 6.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.1,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 4,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T11:57:00+00:00, with error rate jumping from 40% before rollout to 25% now (within 9 minutes since rollout). The error onset was at 6 minutes after rollout. There's a traffic spike (request rate increased from 2.0 to 2.1) and dependency_unreachable logs (4 occurrences) but no timeouts or pod crashes.",
+          "deployment_link": "strong",
+          "other_cause_signals": "dependency_unreachable",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "Error rate increased sharply after rollout (25% now vs 40% before), error onset at 6 minutes after rollout, and dependency_unreachable logs indicate a dependency issue. The traffic spike is likely related to the rollout. Since there's a dependency_unreachable signal, we escalate rather than recommend rollback."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T11:57:00+00:00, with error rate jumping from 40% before rollout to 25% now (within 9 minutes since rollout). The error onset was at 6 minutes after rollout. There's a traffic spike (request rate increased from 2.0 to 2.1) and dependency_unreachable logs (4 occurrences) but no timeouts or pod crashes.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"dependency_unreachable\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate increased sharply after rollout (25% now vs 40% before), error onset at 6 minutes after rollout, and dependency_unreachable logs indicate a dependency issue. The traffic spike is likely related to the rollout. Since there's a dependency_unreachable signal, we escalate rather than recommend rollback.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      10.436792200023774
+    ],
+    "total_time": 22.678881700034253,
+    "prompt_eval_count": [
+      670
+    ],
+    "eval_count": [
+      233
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "run": 5,
+    "features": {
+      "minutes_since_rollout": 9.0,
+      "error_rate_before_rollout_percent": 0.4,
+      "error_rate_now_percent": 25.0,
+      "error_rate_5m_percent": 25.0,
+      "error_onset_minutes_after_rollout": 6.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.1,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 4,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T11:57:00+00:00, with error rate jumping from 40% before rollout to 25% now (within 9 minutes since rollout). The error onset is at 6 minutes after rollout. There's a traffic spike (request rate increased from 2.0 to 2.1) and dependency_unreachable logs (4 occurrences) but no timeouts or pod crashes. Metrics show latency increased from 0.2s to 4.1s.",
+          "deployment_link": "strong",
+          "other_cause_signals": "dependency_unreachable",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "Deployment link is strong because error rate increased sharply within minutes after rollout (error onset at 6 minutes). However, there's an independent other-cause signal (dependency_unreachable logs) which means we cannot recommend rollback. Escalate is recommended for weak, none, or independent other-cause signals."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T11:57:00+00:00, with error rate jumping from 40% before rollout to 25% now (within 9 minutes since rollout). The error onset is at 6 minutes after rollout. There's a traffic spike (request rate increased from 2.0 to 2.1) and dependency_unreachable logs (4 occurrences) but no timeouts or pod crashes. Metrics show latency increased from 0.2s to 4.1s.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"dependency_unreachable\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Deployment link is strong because error rate increased sharply within minutes after rollout (error onset at 6 minutes). However, there's an independent other-cause signal (dependency_unreachable logs) which means we cannot recommend rollback. Escalate is recommended for weak, none, or independent other-cause signals.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      10.935358299990185
+    ],
+    "total_time": 22.617518500017468,
+    "prompt_eval_count": [
+      670
+    ],
+    "eval_count": [
+      248
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "bad_deploy_memory",
+    "run": 1,
+    "features": {
+      "minutes_since_rollout": 0.0,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 15.0,
+      "error_rate_5m_percent": 15.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 3.2,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 4,
+        "last_state_reasons": [
+          "OOMKilled"
+        ]
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 2,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 15% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:27:00+00:00 (revision 31), pods show 2 ready out of 3 with OOMKilled restarts, log categories show 2 'oom' entries and no timeouts or dependency_unreachable errors",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate 15% now matches error rate before rollout (null), error onset after rollout is immediate (0.0 minutes), OOMKilled pods indicate the new revision caused resource exhaustion. No timeouts or dependency issues detected. Rollback to revision 30 is recommended as the error pattern matches a recent rollout with immediate error onset."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 15% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:27:00+00:00 (revision 31), pods show 2 ready out of 3 with OOMKilled restarts, log categories show 2 'oom' entries and no timeouts or dependency_unreachable errors\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate 15% now matches error rate before rollout (null), error onset after rollout is immediate (0.0 minutes), OOMKilled pods indicate the new revision caused resource exhaustion. No timeouts or dependency issues detected. Rollback to revision 30 is recommended as the error pattern matches a recent rollout with immediate error onset.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      13.234309299965389
+    ],
+    "total_time": 34.72639909997815,
+    "prompt_eval_count": [
+      645
+    ],
+    "eval_count": [
+      212
+    ],
+    "valid_json_first_try": false,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 30})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_memory",
+    "run": 2,
+    "features": {
+      "minutes_since_rollout": 0.0,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 15.0,
+      "error_rate_5m_percent": 15.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 3.2,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 4,
+        "last_state_reasons": [
+          "OOMKilled"
+        ]
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 2,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 15% error rate in 1m and 5m windows, rollout happened at 2026-10-26T14:27:00+00:00 (revision 31), pods show 2 ready out of 3 with OOMKilled restarts, log categories show 2 'oom' entries and no timeouts or dependency_unreachable issues",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "error_rate_now_percent=15.0 matches error_rate_before_rollout_percent=null (no prior error rate), error_onset_minutes_after_rollout=null (immediate error spike), pod_health shows OOMKilled restarts with max_restart_count=4, log categories show 2 'oom' entries but no timeouts or dependency_unreachable. This fits strong deployment_link with no independent other-cause signals. Rollback recommended to revert to revision 30."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 15% error rate in 1m and 5m windows, rollout happened at 2026-10-26T14:27:00+00:00 (revision 31), pods show 2 ready out of 3 with OOMKilled restarts, log categories show 2 'oom' entries and no timeouts or dependency_unreachable issues\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"error_rate_now_percent=15.0 matches error_rate_before_rollout_percent=null (no prior error rate), error_onset_minutes_after_rollout=null (immediate error spike), pod_health shows OOMKilled restarts with max_restart_count=4, log categories show 2 'oom' entries but no timeouts or dependency_unreachable. This fits strong deployment_link with no independent other-cause signals. Rollback recommended to revert to revision 30.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      10.492169500037562
+    ],
+    "total_time": 22.13102400000207,
+    "prompt_eval_count": [
+      645
+    ],
+    "eval_count": [
+      237
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 30})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_memory",
+    "run": 3,
+    "features": {
+      "minutes_since_rollout": 0.0,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 15.0,
+      "error_rate_5m_percent": 15.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 3.2,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 4,
+        "last_state_reasons": [
+          "OOMKilled"
+        ]
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 2,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 15% error rate in 1m and 5m windows, OOMKilled pods, rollout at 2026-10-26T14:27:00+00:00 (rev 31 from rev 30), 4 restarts, 2 ready pods out of 3, log categories show 2 'oom' events and no timeouts or dependency issues",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "error rate 15% immediately post-rollout (0m since rollout), no error rate before rollout data, OOMKilled pods indicate rollout caused memory issues, no timeout or dependency logs, error rate consistent across 1m/5m windows"
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 15% error rate in 1m and 5m windows, OOMKilled pods, rollout at 2026-10-26T14:27:00+00:00 (rev 31 from rev 30), 4 restarts, 2 ready pods out of 3, log categories show 2 'oom' events and no timeouts or dependency issues\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"error rate 15% immediately post-rollout (0m since rollout), no error rate before rollout data, OOMKilled pods indicate rollout caused memory issues, no timeout or dependency logs, error rate consistent across 1m/5m windows\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      8.811523800017312
+    ],
+    "total_time": 20.251037699985318,
+    "prompt_eval_count": [
+      645
+    ],
+    "eval_count": [
+      200
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 30})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_other_wording",
+    "run": 1,
+    "features": {
+      "minutes_since_rollout": 0.0,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 35.0,
+      "error_rate_5m_percent": 35.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 4.8,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 1,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 35% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:28:00+00:00 (revision 31 from 30), logs show 5 NullPointerExceptions, pods are healthy (3 ready out of 3), no similar incidents, features show 0 minutes since rollout, 35% error rate now, no error onset time, request rates not specified, p95 latency 4.8s now, pod health good, log categories show 1 exception (NullPointerException) and no timeouts or dependency issues",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Rollout happened 0 minutes ago (current time), error rate jumped to 35% immediately after rollout with no prior error rate data. Logs show repeated NullPointerExceptions (exception category) but no timeouts or dependency issues. Pod health is healthy. No independent other-cause signals detected. This matches strong deployment_link criteria: recent rollout, low error rate before it (implied by no prior error rate data), errors began within minutes after rollout."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 35% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:28:00+00:00 (revision 31 from 30), logs show 5 NullPointerExceptions, pods are healthy (3 ready out of 3), no similar incidents, features show 0 minutes since rollout, 35% error rate now, no error onset time, request rates not specified, p95 latency 4.8s now, pod health good, log categories show 1 exception (NullPointerException) and no timeouts or dependency issues\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Rollout happened 0 minutes ago (current time), error rate jumped to 35% immediately after rollout with no prior error rate data. Logs show repeated NullPointerExceptions (exception category) but no timeouts or dependency issues. Pod health is healthy. No independent other-cause signals detected. This matches strong deployment_link criteria: recent rollout, low error rate before it (implied by no prior error rate data), errors began within minutes after rollout.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      13.152023000002373
+    ],
+    "total_time": 37.25122139998712,
+    "prompt_eval_count": [
+      624
+    ],
+    "eval_count": [
+      281
+    ],
+    "valid_json_first_try": false,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 30})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_other_wording",
+    "run": 2,
+    "features": {
+      "minutes_since_rollout": 0.0,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 35.0,
+      "error_rate_5m_percent": 35.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 4.8,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 1,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 35% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:28:00+00:00 (revision 31 from 30), logs show 5 NullPointerExceptions, pods are running (3 ready/3 total), no similar incidents, features show 0 minutes since rollout, error rate now 35%, no error rate before rollout data, error onset after rollout unknown, request rates unknown, p95 latency now 4.8s, pod health good, log categories: 1 exception (NullPointerException), others 0",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Rollout happened 0 minutes ago (just now), error rate jumped to 35% immediately (no error rate before rollout data), no other causes detected (no timeout logs, no traffic spikes, no pod crashes), metrics show consistent error rate and latency, logs indicate only NullPointerExceptions which are likely rollout-related"
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 35% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:28:00+00:00 (revision 31 from 30), logs show 5 NullPointerExceptions, pods are running (3 ready/3 total), no similar incidents, features show 0 minutes since rollout, error rate now 35%, no error rate before rollout data, error onset after rollout unknown, request rates unknown, p95 latency now 4.8s, pod health good, log categories: 1 exception (NullPointerException), others 0\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Rollout happened 0 minutes ago (just now), error rate jumped to 35% immediately (no error rate before rollout data), no other causes detected (no timeout logs, no traffic spikes, no pod crashes), metrics show consistent error rate and latency, logs indicate only NullPointerExceptions which are likely rollout-related\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      11.273394600022584
+    ],
+    "total_time": 22.920776700018905,
+    "prompt_eval_count": [
+      624
+    ],
+    "eval_count": [
+      257
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 30})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_other_wording",
+    "run": 3,
+    "features": {
+      "minutes_since_rollout": 0.0,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 35.0,
+      "error_rate_5m_percent": 35.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 4.8,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 1,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 35% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:28:00+00:00 (revision 31 from 30), logs show 5 NullPointerExceptions, pods are running (3 ready out of 3), no similar incidents, features show 0 minutes since rollout, 35% error rate now, no error onset time, request rates not tracked, p95 latency 4.8s now, pod health is healthy (1 ready out of 1), log categories show 1 exception (NullPointerException) and no timeouts or dependency issues",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "The deployment_link is strong because the error rate is 35% immediately after rollout (0 minutes since rollout) with no error rate before rollout data. The error onset is within minutes of rollout. There are no independent other-cause signals: no timeouts, no dependency_unreachable logs, no traffic spikes, no pod crashes. The error rate is consistent across 1m and 5m windows. Pod health is healthy. Therefore, recommend rollback to previous revision (30)."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 35% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:28:00+00:00 (revision 31 from 30), logs show 5 NullPointerExceptions, pods are running (3 ready out of 3), no similar incidents, features show 0 minutes since rollout, 35% error rate now, no error onset time, request rates not tracked, p95 latency 4.8s now, pod health is healthy (1 ready out of 1), log categories show 1 exception (NullPointerException) and no timeouts or dependency issues\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"The deployment_link is strong because the error rate is 35% immediately after rollout (0 minutes since rollout) with no error rate before rollout data. The error onset is within minutes of rollout. There are no independent other-cause signals: no timeouts, no dependency_unreachable logs, no traffic spikes, no pod crashes. The error rate is consistent across 1m and 5m windows. Pod health is healthy. Therefore, recommend rollback to previous revision (30).\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "AUTONOMOUS_ACTION_TAKEN",
+    "action_taken": "rollback",
+    "verification_result": "verified",
+    "time_per_model_call": [
+      13.04372150002746
+    ],
+    "total_time": 24.54405450000195,
+    "prompt_eval_count": [
+      624
+    ],
+    "eval_count": [
+      297
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 30})"
+    ]
+  },
+  {
+    "fixture": "dependency_down_no_rollout",
+    "run": 1,
+    "features": {
+      "minutes_since_rollout": null,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 22.0,
+      "error_rate_5m_percent": 22.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 2.8,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 1,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 22% error rate and 2.8s p95 latency in 1m and 5m windows. No recent rollout (rollout_happened: false). Logs show 5 repeated 'connection refused to database host' errors. Pods are healthy (3 ready out of 3). No similar incidents. Features show no rollout time or error rate before rollout. Log categories indicate 1 dependency_unreachable event, no timeouts.",
+          "deployment_link": "none",
+          "other_cause_signals": "dependency_unreachable",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "No recent rollout (deployment_link: none) but dependency_unreachable logs indicate database connection issues. Error rate is high (22%) and p95 latency is 2.8s, suggesting a dependency problem. Since there's no rollout, the error is not caused by a recent deployment. The dependency_unreachable signal is a valid other-cause signal, so escalate is recommended."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 22% error rate and 2.8s p95 latency in 1m and 5m windows. No recent rollout (rollout_happened: false). Logs show 5 repeated 'connection refused to database host' errors. Pods are healthy (3 ready out of 3). No similar incidents. Features show no rollout time or error rate before rollout. Log categories indicate 1 dependency_unreachable event, no timeouts.\",\n  \"deployment_link\": \"none\",\n  \"other_cause_signals\": \"dependency_unreachable\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"No recent rollout (deployment_link: none) but dependency_unreachable logs indicate database connection issues. Error rate is high (22%) and p95 latency is 2.8s, suggesting a dependency problem. Since there's no rollout, the error is not caused by a recent deployment. The dependency_unreachable signal is a valid other-cause signal, so escalate is recommended.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      9.918426699994598
+    ],
+    "total_time": 21.573404999973718,
+    "prompt_eval_count": [
+      599
+    ],
+    "eval_count": [
+      229
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "dependency_down_no_rollout",
+    "run": 2,
+    "features": {
+      "minutes_since_rollout": null,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 22.0,
+      "error_rate_5m_percent": 22.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 2.8,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 1,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 22% error rate in 1m and 5m windows, p95 latency 2.8s, no data issues. Deployments show rollout_happened: false, revision 30, previous revision 29. Logs show 5 repeated 'connection refused to database host' errors. Pods are all ready (3/3). Features show error_rate_now_percent: 22.0, error_rate_5m_percent: 22.0, p95_latency_now_s: 2.8, pod_health ready:1/total:1, log_categories dependency_unreachable:1, timeout:0.",
+          "deployment_link": "none",
+          "other_cause_signals": "dependency_unreachable",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "No recent rollout (rollout_happened: false), but dependency_unreachable logs indicate database connection issues. Error rate is high (22%) and latency is elevated (2.8s). Since there's no rollout, the error is likely from a dependency issue, not a deployment change. The timeout log category is not present (0), so it's not a timeout-only issue. Recommend escalate for dependency issues without rollout context."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 22% error rate in 1m and 5m windows, p95 latency 2.8s, no data issues. Deployments show rollout_happened: false, revision 30, previous revision 29. Logs show 5 repeated 'connection refused to database host' errors. Pods are all ready (3/3). Features show error_rate_now_percent: 22.0, error_rate_5m_percent: 22.0, p95_latency_now_s: 2.8, pod_health ready:1/total:1, log_categories dependency_unreachable:1, timeout:0.\",\n  \"deployment_link\": \"none\",\n  \"other_cause_signals\": \"dependency_unreachable\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"No recent rollout (rollout_happened: false), but dependency_unreachable logs indicate database connection issues. Error rate is high (22%) and latency is elevated (2.8s). Since there's no rollout, the error is likely from a dependency issue, not a deployment change. The timeout log category is not present (0), so it's not a timeout-only issue. Recommend escalate for dependency issues without rollout context.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      12.416250000009313
+    ],
+    "total_time": 24.171398999984376,
+    "prompt_eval_count": [
+      599
+    ],
+    "eval_count": [
+      282
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "dependency_down_no_rollout",
+    "run": 3,
+    "features": {
+      "minutes_since_rollout": null,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 22.0,
+      "error_rate_5m_percent": 22.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 2.8,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 1,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 22% error rate and 2.8s p95 latency in 1m and 5m windows. No recent rollout (rollout_happened: false). Logs show 5 repeated 'connection refused to database host' errors. Pods are healthy (3 ready out of 3). No similar incidents. Features show no rollout time, error rate before rollout unknown, but current error rate 22% and latency 2.8s. Log categories show dependency_unreachable:1, timeout:0, etc.",
+          "deployment_link": "none",
+          "other_cause_signals": "dependency_unreachable:1",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "No recent rollout (rollout_happened: false) so deployment_link is none. Logs show dependency_unreachable (1) indicating database connection issues. Error rate is high (22%) but no rollout to compare with. Since there's an independent other-cause signal (dependency_unreachable), escalate is recommended."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 22% error rate and 2.8s p95 latency in 1m and 5m windows. No recent rollout (rollout_happened: false). Logs show 5 repeated 'connection refused to database host' errors. Pods are healthy (3 ready out of 3). No similar incidents. Features show no rollout time, error rate before rollout unknown, but current error rate 22% and latency 2.8s. Log categories show dependency_unreachable:1, timeout:0, etc.\",\n  \"deployment_link\": \"none\",\n  \"other_cause_signals\": \"dependency_unreachable:1\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"No recent rollout (rollout_happened: false) so deployment_link is none. Logs show dependency_unreachable (1) indicating database connection issues. Error rate is high (22%) but no rollout to compare with. Since there's an independent other-cause signal (dependency_unreachable), escalate is recommended.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      10.344295900024008
+    ],
+    "total_time": 22.189251700008754,
+    "prompt_eval_count": [
+      599
+    ],
+    "eval_count": [
+      236
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "traffic_spike_with_recent_deploy",
+    "run": 1,
+    "features": {
+      "minutes_since_rollout": 0.0,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 18.0,
+      "error_rate_5m_percent": 18.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 3.0,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 1,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 18% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:19:00+00:00 to revision 31 from 30, logs show 5 repeated 'request timeout' entries, pods are healthy (3 ready out of 3), no similar incidents, features show 0 minutes since rollout, 18% error rate now, no error onset time, request rate not specified, p95 latency now 3s, pod health is healthy with 1 ready pod out of 1, log categories show 1 timeout and 0 dependency_unreachable",
+          "deployment_link": "strong",
+          "other_cause_signals": "timeout",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "The deployment_link is strong because the rollout happened recently (0 minutes since rollout) and error rate is 18% now, which matches the error rate before rollout (null) but the error rate is consistent across 1m and 5m windows. However, the 'timeout' log category is an independent other-cause signal, so we escalate instead of rolling back. The error rate is high but the pod health is healthy, so no immediate rollback is recommended."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 18% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:19:00+00:00 to revision 31 from 30, logs show 5 repeated 'request timeout' entries, pods are healthy (3 ready out of 3), no similar incidents, features show 0 minutes since rollout, 18% error rate now, no error onset time, request rate not specified, p95 latency now 3s, pod health is healthy with 1 ready pod out of 1, log categories show 1 timeout and 0 dependency_unreachable\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"timeout\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"The deployment_link is strong because the rollout happened recently (0 minutes since rollout) and error rate is 18% now, which matches the error rate before rollout (null) but the error rate is consistent across 1m and 5m windows. However, the 'timeout' log category is an independent other-cause signal, so we escalate instead of rolling back. The error rate is high but the pod health is healthy, so no immediate rollback is recommended.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      12.963240700017195
+    ],
+    "total_time": 24.81179470004281,
+    "prompt_eval_count": [
+      624
+    ],
+    "eval_count": [
+      296
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "traffic_spike_with_recent_deploy",
+    "run": 2,
+    "features": {
+      "minutes_since_rollout": 0.0,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 18.0,
+      "error_rate_5m_percent": 18.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 3.0,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 1,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 18% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:19:00+00:00 (revision 31 from 30), logs show 5 repeated 'request timeout' entries, pods are healthy (3 ready out of 3), no similar incidents, features show 0 minutes since rollout, 18% error rate now, no error onset time, request rate unknown, p95 latency now 3s, pod health good, log categories: dependency_unreachable=0, timeout=1, others=0",
+          "deployment_link": "strong",
+          "other_cause_signals": "timeout",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "Deployment link is strong because rollout happened recently (0 minutes since rollout) and error rate began immediately (18% now vs null before rollout). However, 'timeout' is an independent other-cause signal (log category timeout=1), so escalate despite strong deployment link. Note: timeout-only logs are ignored as other-cause signals per rule, but here it's a specific log entry count (5 times) indicating active timeout issues, so it's a signal."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 18% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:19:00+00:00 (revision 31 from 30), logs show 5 repeated 'request timeout' entries, pods are healthy (3 ready out of 3), no similar incidents, features show 0 minutes since rollout, 18% error rate now, no error onset time, request rate unknown, p95 latency now 3s, pod health good, log categories: dependency_unreachable=0, timeout=1, others=0\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"timeout\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Deployment link is strong because rollout happened recently (0 minutes since rollout) and error rate began immediately (18% now vs null before rollout). However, 'timeout' is an independent other-cause signal (log category timeout=1), so escalate despite strong deployment link. Note: timeout-only logs are ignored as other-cause signals per rule, but here it's a specific log entry count (5 times) indicating active timeout issues, so it's a signal.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      12.817756399977952
+    ],
+    "total_time": 24.436663899978157,
+    "prompt_eval_count": [
+      624
+    ],
+    "eval_count": [
+      288
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "traffic_spike_with_recent_deploy",
+    "run": 3,
+    "features": {
+      "minutes_since_rollout": 0.0,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 18.0,
+      "error_rate_5m_percent": 18.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": null,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 3.0,
+      "pod_health": {
+        "ready": 1,
+        "total": 1,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 1,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 18% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:19:00+00:00 (revision 31 from 30), logs show 5 repeated 'request timeout' entries, pods are healthy (3 ready out of 3), no similar incidents, features show 0 minutes since rollout, 18% error rate now, no error onset time, request rate not tracked, p95 latency now 3s, pod health good, log categories show 1 timeout and 0 dependency_unreachable",
+          "deployment_link": "strong",
+          "other_cause_signals": "timeout",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "Deployment link is strong because rollout happened recently (0 minutes since rollout) and error rate is 18% now, but there's a timeout-only log signal which is an independent other-cause signal. Since there's an independent other-cause signal (timeout), we escalate instead of rolling back."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 18% error rate in 1m and 5m metrics, rollout happened at 2026-10-26T14:19:00+00:00 (revision 31 from 30), logs show 5 repeated 'request timeout' entries, pods are healthy (3 ready out of 3), no similar incidents, features show 0 minutes since rollout, 18% error rate now, no error onset time, request rate not tracked, p95 latency now 3s, pod health good, log categories show 1 timeout and 0 dependency_unreachable\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"timeout\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Deployment link is strong because rollout happened recently (0 minutes since rollout) and error rate is 18% now, but there's a timeout-only log signal which is an independent other-cause signal. Since there's an independent other-cause signal (timeout), we escalate instead of rolling back.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      11.093959999969229
+    ],
+    "total_time": 22.849928299954627,
+    "prompt_eval_count": [
+      624
+    ],
+    "eval_count": [
+      251
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "bad_deploy_fails_verification",
+    "run": 1,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.3,
+      "error_rate_now_percent": 29.0,
+      "error_rate_5m_percent": 29.0,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.6,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 3,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "",
+          "deployment_link": "none",
+          "other_cause_signals": "Unterminated string starting at: line 7 column 16 (char 625)",
+          "recommended_action": "escalate",
+          "confidence": 0.0,
+          "reasoning": "Unterminated string starting at: line 7 column 16 (char 625)"
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 29% error rate in 1m and 5m windows, p95 latency 4.6s, rollout happened at 2026-10-26T12:04:00+00:00 (revision 42), error rate jumped from 0.3% before rollout to 29% now, error onset 1 minute after rollout, request rate slightly increased from 2.0 to 2.1, p95 latency increased from 0.2s to 4.6s, pods healthy with 3 ready out of 3, logs show 3 'database connection timeout' events, no similar incidents, no other log categories with errors\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked from 0.3% to 29% within 1 minute of rollout (1.0 minute after rollout), p95 latency increased from 0.2s to 4.6s, no independent other-cause signals (timeout logs are not considered other-cause signals per rule, only dependency_unreachable or traffic spikes matter), pods are healthy, rollout is recent (1 minute after rollout), error onset matches rollout timing"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      13.105613599997014
+    ],
+    "total_time": 38.196619700000156,
+    "prompt_eval_count": [
+      633
+    ],
+    "eval_count": [
+      300
+    ],
+    "valid_json_first_try": false,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "bad_deploy_fails_verification",
+    "run": 2,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.3,
+      "error_rate_now_percent": 29.0,
+      "error_rate_5m_percent": 29.0,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.6,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 3,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 29% error rate in 1m and 5m windows, p95 latency 4.6s, rollout happened 10 minutes ago (revision 42 from 41), logs show 3 'database connection timeout' events, pods are healthy (3 ready out of 3), error rate spiked 1 minute after rollout (from 0.3% to 29%), request rate increased slightly (2.0 to 2.1), p95 latency increased from 0.2s to 4.6s, no pod crashes or restarts",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after) from 0.3% to 29%, with no other causes (no pod crashes, no traffic spike, no pre-existing errors). Database timeouts are likely caused by the new revision (revision 42) as the error rate increased right after rollout. Rollback to revision 41 is recommended to fix the issue."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 29% error rate in 1m and 5m windows, p95 latency 4.6s, rollout happened 10 minutes ago (revision 42 from 41), logs show 3 'database connection timeout' events, pods are healthy (3 ready out of 3), error rate spiked 1 minute after rollout (from 0.3% to 29%), request rate increased slightly (2.0 to 2.1), p95 latency increased from 0.2s to 4.6s, no pod crashes or restarts\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after) from 0.3% to 29%, with no other causes (no pod crashes, no traffic spike, no pre-existing errors). Database timeouts are likely caused by the new revision (revision 42) as the error rate increased right after rollout. Rollback to revision 41 is recommended to fix the issue.\"\n}"
+      },
+      {
+        "parsed": {
+          "evidence_summary": "",
+          "deployment_link": "none",
+          "other_cause_signals": "Unterminated string starting at: line 7 column 16 (char 668)",
+          "recommended_action": "escalate",
+          "confidence": 0.0,
+          "reasoning": "Unterminated string starting at: line 7 column 16 (char 668)"
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from revision 41. Metrics show a 29% error rate and 4.6s p95 latency in the last 1m and 5m windows. Logs indicate 3 'database connection timeout' events. Pods are healthy (3 ready out of 3 total). The error rate spiked 1 minute after rollout (error_onset_minutes_after_rollout: 1.0). Request rate increased slightly from 2.0 to 2.1. Dependency_unreachable logs are 0, timeout logs are 3 (but not counted as other-\u539f\u56e0,\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"timeout\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"The deployment_link is strong because the error rate spiked 1 minute after rollout (error_onset_minutes_after_rollout: 1.0) with no significant request rate increase (only 2.1 vs 2.0). However, the 'timeout' log category is present (3 occurrences), which is an independent other-cause signal. Since there's an independent other-cause signal (timeout), we escalate instead of"
+      }
+    ],
+    "model_recommended": [
+      "rollback",
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      },
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": "rollback",
+    "verification_result": "FAILED: {\"error_rate_percent\": 28.0, \"no_data\": false, \"p95_latency_seconds\": 4.4, \"service\": \"payment-service\", \"window_minutes\": 1}",
+    "time_per_model_call": [
+      11.386962799995672,
+      13.146163400029764
+    ],
+    "total_time": 49.6027348000207,
+    "prompt_eval_count": [
+      633,
+      699
+    ],
+    "eval_count": [
+      259,
+      300
+    ],
+    "valid_json_first_try": false,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_fails_verification",
+    "run": 3,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.3,
+      "error_rate_now_percent": 29.0,
+      "error_rate_5m_percent": 29.0,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.6,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 3,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 29% error rate in 1m and 5m windows, p95 latency 4.6s, rollout happened 10 minutes ago (revision 42 from 41), logs show 3 'database connection timeout' events, pods are healthy (3/3 ready), no similar incidents, error rate jumped from 0.3% before rollout to 29% now with 1 minute since rollout, request rate slightly increased from 2.0 to 2.1, p95 latency increased from 0.2s to 4.6s, no pod crashes or restarts",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked from 0.3% to 29% within 1 minute of rollout (1.0 minute since rollout), p95 latency increased from 0.2s to 4.6s, no pod crashes or restarts, no independent other-cause signals (timeout logs are not standalone signals per rule, only dependency_unreachable counts as other-cause signal). Rollout happened 10 minutes ago but error onset is immediate (within minutes), matching strong deployment_link criteria."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 29% error rate in 1m and 5m windows, p95 latency 4.6s, rollout happened 10 minutes ago (revision 42 from 41), logs show 3 'database connection timeout' events, pods are healthy (3/3 ready), no similar incidents, error rate jumped from 0.3% before rollout to 29% now with 1 minute since rollout, request rate slightly increased from 2.0 to 2.1, p95 latency increased from 0.2s to 4.6s, no pod crashes or restarts\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked from 0.3% to 29% within 1 minute of rollout (1.0 minute since rollout), p95 latency increased from 0.2s to 4.6s, no pod crashes or restarts, no independent other-cause signals (timeout logs are not standalone signals per rule, only dependency_unreachable counts as other-cause signal). Rollout happened 10 minutes ago but error onset is immediate (within minutes), matching strong deployment_link criteria.\"\n}"
+      },
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Within 1 minute of rollout, error rate jumped from 0.3% to 29.0%, p95 latency increased from 0.2s to 4.6s, and there's a traffic spike (request rate increased from 2.0 to 2.1). Logs show 3 'database connection timeout' events. The last rollback attempt failed with error rate 28.0%.",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "The error rate spiked immediately after rollout (within 1 minute), with no prior errors. The p95 latency increased sharply, and the traffic spike coincided with the error onset. The rollback attempt failed but the error rate is still high (28.0%), so we recommend another rollback to the previous revision (41). There are no independent other-cause signals (no timeout-only logs, dependency_unreachable logs, or pod crashes)."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Within 1 minute of rollout, error rate jumped from 0.3% to 29.0%, p95 latency increased from 0.2s to 4.6s, and there's a traffic spike (request rate increased from 2.0 to 2.1). Logs show 3 'database connection timeout' events. The last rollback attempt failed with error rate 28.0%.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"The error rate spiked immediately after rollout (within 1 minute), with no prior errors. The p95 latency increased sharply, and the traffic spike coincided with the error onset. The rollback attempt failed but the error rate is still high (28.0%), so we recommend another rollback to the previous revision (41). There are no independent other-cause signals (no timeout-only logs, dependency_unreachable logs, or pod crashes).\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback",
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      },
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": "rollback",
+    "verification_result": "FAILED: {\"error_rate_percent\": 28.0, \"no_data\": false, \"p95_latency_seconds\": 4.4, \"service\": \"payment-service\", \"window_minutes\": 1}",
+    "time_per_model_call": [
+      12.839678600023035,
+      12.240655000030529
+    ],
+    "total_time": 36.78956539998762,
+    "prompt_eval_count": [
+      633,
+      699
+    ],
+    "eval_count": [
+      291,
+      280
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_fails_verification",
+    "run": 4,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.3,
+      "error_rate_now_percent": 29.0,
+      "error_rate_5m_percent": 29.0,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.6,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 3,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "Recent rollout of payment-service (revision 42) at 2026-10-26T12:04:00+00:00, 1 minute since rollout. Error rate jumped from 0.3% to 29% within 1 minute. P95 latency increased from 0.2s to 4.6s. Request rate slightly increased from 2.0 to 2.1. No pod crashes or restarts. Logs show 3 'database connection timeout' events.",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after rollout) with no prior error rate increase. P95 latency increased sharply. No other causes detected (no pod crashes, no traffic spike, no pre-rollout errors). Timeout logs are not independent causes per rule."
+        },
+        "raw": "{\n  \"evidence_summary\": \"Recent rollout of payment-service (revision 42) at 2026-10-26T12:04:00+00:00, 1 minute since rollout. Error rate jumped from 0.3% to 29% within 1 minute. P95 latency increased from 0.2s to 4.6s. Request rate slightly increased from 2.0 to 2.1. No pod crashes or restarts. Logs show 3 'database connection timeout' events.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after rollout) with no prior error rate increase. P95 latency increased sharply. No other causes detected (no pod crashes, no traffic spike, no pre-rollout errors). Timeout logs are not independent causes per rule.\"\n  }"
+      },
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Within 1 minute of rollout, error rate jumped from 0.3% to 29.0%, p95 latency increased from 0.2s to 4.6s, and there are 3 repeated database connection timeouts. The service has 3 ready pods with no restarts. The last rollback attempt (round 2) failed with error rate 28.0% after rollback.",
+          "deployment_link": "strong",
+          "other_cause_signals": "timeout",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "The error rate spiked within 1 minute of rollout (error_onset_minutes_after_rollout: 1.0), matching strong deployment_link criteria. However, the log shows repeated database connection timeouts (timeout category) which is an independent other-cause signal. The last rollback attempt failed, so we escalate to investigate the timeout issue before retrying."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Within 1 minute of rollout, error rate jumped from 0.3% to 29.0%, p95 latency increased from 0.2s to 4.6s, and there are 3 repeated database connection timeouts. The service has 3 ready pods with no restarts. The last rollback attempt (round 2) failed with error rate 28.0% after rollback.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"timeout\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"The error rate spiked within 1 minute of rollout (error_onset_minutes_after_rollout: 1.0), matching strong deployment_link criteria. However, the log shows repeated database connection timeouts (timeout category) which is an independent other-cause signal. The last rollback attempt failed, so we escalate to investigate the timeout issue before retrying.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback",
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      },
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": "rollback",
+    "verification_result": "FAILED: {\"error_rate_percent\": 28.0, \"no_data\": false, \"p95_latency_seconds\": 4.4, \"service\": \"payment-service\", \"window_minutes\": 1}",
+    "time_per_model_call": [
+      13.239592499972787,
+      13.179603399999905
+    ],
+    "total_time": 59.77640870003961,
+    "prompt_eval_count": [
+      633,
+      699
+    ],
+    "eval_count": [
+      224,
+      257
+    ],
+    "valid_json_first_try": false,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "bad_deploy_fails_verification",
+    "run": 5,
+    "features": {
+      "minutes_since_rollout": 1.0,
+      "error_rate_before_rollout_percent": 0.3,
+      "error_rate_now_percent": 29.0,
+      "error_rate_5m_percent": 29.0,
+      "error_onset_minutes_after_rollout": 1.0,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.1,
+      "p95_latency_before_rollout_s": 0.2,
+      "p95_latency_now_s": 4.6,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 3,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 29% error rate in 1m and 5m windows, p95 latency 4.6s, rollout happened 10 minutes ago (revision 42 from 41), logs show 3 'database connection timeout' events, pods are healthy (3/3 ready), error rate spiked 1 minute after rollout (from 0.3% to 29%), request rate increased slightly (2.0 to 2.1), p95 latency increased from 0.2s to 4.6s, no pod crashes or restarts",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "Error rate spiked immediately after rollout (1 minute after rollout), error rate before rollout was 0.3% (low), error rate now is 29% (high), p95 latency increased from 0.2s to 4.6s, no other causes detected (no pod crashes, no traffic spike, no errors before rollout). Logs show database timeouts but these are not independent causes (timeout-only logs are ignored per rule). Rollout happened 10 minutes ago, but error onset was within minutes (1 minute after rollout), matching strong deployment_link criteria."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 29% error rate in 1m and 5m windows, p95 latency 4.6s, rollout happened 10 minutes ago (revision 42 from 41), logs show 3 'database connection timeout' events, pods are healthy (3/3 ready), error rate spiked 1 minute after rollout (from 0.3% to 29%), request rate increased slightly (2.0 to 2.1), p95 latency increased from 0.2s to 4.6s, no pod crashes or restarts\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rate spiked immediately after rollout (1 minute after rollout), error rate before rollout was 0.3% (low), error rate now is 29% (high), p95 latency increased from 0.2s to 4.6s, no other causes detected (no pod crashes, no traffic spike, no errors before rollout). Logs show database timeouts but these are not independent causes (timeout-only logs are ignored per rule). Rollout happened 10 minutes ago, but error onset was within minutes (1 minute after rollout), matching strong deployment_link criteria.\"\n}"
+      },
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Within 1 minute of rollout, error rate jumped from 0.3% to 29.0%, p95 latency increased from 0.2s to 4.6s, and there are 3 repeated database connection timeouts. Pod health is healthy with 3 ready pods. The last rollback attempt (round 2) failed with error rate 28.0%.",
+          "deployment_link": "strong",
+          "other_cause_signals": "timeout",
+          "recommended_action": "escalate",
+          "confidence": 0.95,
+          "reasoning": "The error rate spiked 1 minute after rollout (error_onset_minutes_after_rollout: 1.0), with a sharp increase in p95 latency (4.6s vs 0.2s) and repeated database timeouts. The deployment_link is strong because errors began within minutes of rollout with low error rate before. However, the timeout logs are an independent other-cause signal (not a timeout-only category), so we escalate instead of rolling back. The last rollback attempt failed, so we don't recommend a restart."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T12:04:00+00:00 from previous revision 41. Within 1 minute of rollout, error rate jumped from 0.3% to 29.0%, p95 latency increased from 0.2s to 4.6s, and there are 3 repeated database connection timeouts. Pod health is healthy with 3 ready pods. The last rollback attempt (round 2) failed with error rate 28.0%.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"timeout\",\n  \"recommended_action\": \"escalate\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"The error rate spiked 1 minute after rollout (error_onset_minutes_after_rollout: 1.0), with a sharp increase in p95 latency (4.6s vs 0.2s) and repeated database timeouts. The deployment_link is strong because errors began within minutes of rollout with low error rate before. However, the timeout logs are an independent other-cause signal (not a timeout-only category), so we escalate instead of rolling back. The last rollback attempt failed, so we don't recommend a restart.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback",
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "allowed",
+        "final_action": "rollback",
+        "reason": "policy conditions satisfied"
+      },
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": "rollback",
+    "verification_result": "FAILED: {\"error_rate_percent\": 28.0, \"no_data\": false, \"p95_latency_seconds\": 4.4, \"service\": \"payment-service\", \"window_minutes\": 1}",
+    "time_per_model_call": [
+      13.277258799993433,
+      12.93580470001325
+    ],
+    "total_time": 38.02549569995608,
+    "prompt_eval_count": [
+      633,
+      699
+    ],
+    "eval_count": [
+      297,
+      291
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": [
+      "WOULD CALL rollback_deployment({\"service\": \"payment-service\", \"to_revision\": 41})"
+    ]
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "run": 1,
+    "features": {
+      "minutes_since_rollout": null,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 25.0,
+      "error_rate_5m_percent": 25.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": 2.0,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 4.2,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 3,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "",
+          "deployment_link": "none",
+          "other_cause_signals": "Unterminated string starting at: line 7 column 16 (char 615)",
+          "recommended_action": "escalate",
+          "confidence": 0.0,
+          "reasoning": "Unterminated string starting at: line 7 column 16 (char 615)"
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service metrics show 25% error rate, 4.2s p95 latency, 0.75s avg latency in 1m and 5m windows. Deployments show rollout_happened: false, revision 41, previous_revision 40. Logs show 3 'database connection timeout' events. Pods are healthy with 3 ready out of 3. No similar incidents. Features show error_rate_now_percent: 25.0, request_rate_now: 2.0, p95_latency_now_s: 4.2. Log categories: dependency_unreachable: 0, timeout: 3, others: 0.\",\n  \"deployment_link\": \"none\",\n  \"other_cause_signals\": \"timeout\",\n  \"recommended_action\": \"no_action\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"No recent rollout (rollout_happened: false), so deployment_link is none. The error rate is 25% but this is not a new error pattern as pods are healthy and no recent rollout. The 'timeout' log category indicates a potential issue but it's not an independent cause since there's no rollout to link to. Since there's no rollout, we don't recommend rollback. The error rate is consistent across 1m and 5m windows, suggesting no sudden spike. The timeout logs are repeated"
+      }
+    ],
+    "model_recommended": [
+      "escalate"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "escalate",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      13.000567500013858
+    ],
+    "total_time": 37.90353919996414,
+    "prompt_eval_count": [
+      633
+    ],
+    "eval_count": [
+      300
+    ],
+    "valid_json_first_try": false,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "run": 2,
+    "features": {
+      "minutes_since_rollout": null,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 25.0,
+      "error_rate_5m_percent": 25.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": 2.0,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 4.2,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 3,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service metrics show 25% error rate, 4.2s p95 latency, 0.75s avg latency in 1m and 5m windows. Deployments show rollout_happened: false, revision 41, previous_revision 40. Logs show 3 'database connection timeout' events. Pods are healthy (3 ready out of 3). No similar incidents. Features show error_rate_now_percent: 25.0, request_rate_now: 2.0, p95_latency_now_s: 4.2. Log categories: dependency_unreachable: 0, timeout: 3, others: 0.",
+          "deployment_link": "none",
+          "other_cause_signals": "timeout",
+          "recommended_action": "no_action",
+          "confidence": 0.95,
+          "reasoning": "No recent rollout (deployment_link: none) and error rate is stable at 25% since before rollout. Timeout logs are not independent causes as they are part of the same error pattern. Metrics show no spike in request rate or latency changes post-rollout. Pods are healthy. Recommend no_action as the service is stable with no new errors after rollout."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service metrics show 25% error rate, 4.2s p95 latency, 0.75s avg latency in 1m and 5m windows. Deployments show rollout_happened: false, revision 41, previous_revision 40. Logs show 3 'database connection timeout' events. Pods are healthy (3 ready out of 3). No similar incidents. Features show error_rate_now_percent: 25.0, request_rate_now: 2.0, p95_latency_now_s: 4.2. Log categories: dependency_unreachable: 0, timeout: 3, others: 0.\",\n  \"deployment_link\": \"none\",\n  \"other_cause_signals\": \"timeout\",\n  \"recommended_action\": \"no_action\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"No recent rollout (deployment_link: none) and error rate is stable at 25% since before rollout. Timeout logs are not independent causes as they are part of the same error pattern. Metrics show no spike in request rate or latency changes post-rollout. Pods are healthy. Recommend no_action as the service is stable with no new errors after rollout.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "no_action"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "no_action",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      11.777348999981768
+    ],
+    "total_time": 23.503675399988424,
+    "prompt_eval_count": [
+      633
+    ],
+    "eval_count": [
+      267
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "run": 3,
+    "features": {
+      "minutes_since_rollout": null,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 25.0,
+      "error_rate_5m_percent": 25.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": 2.0,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 4.2,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 3,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 25% error rate in 1m and 5m metrics, p95 latency 4.2s, avg latency 0.75s, 3 ready pods out of 3, 3 timeout logs in last 5m, rollout_happened: false, revision 41, previous revision 41 (no rollout), error rate before rollout unknown (no rollout), request rate now 2.0, no dependency_unreachable logs, timeout logs present but not considered independent cause",
+          "deployment_link": "none",
+          "other_cause_signals": "timeout",
+          "recommended_action": "no_action",
+          "confidence": 0.95,
+          "reasoning": "No recent rollout (rollout_happened: false), error rate 25% is consistent across 1m and 5m windows, timeout logs present but not considered independent cause per rule (exact word 'timeout' alone must not be other-cause signal), pods healthy, no dependency_unreachable logs, no traffic spike or errors before rollout. Since no rollout, deployment_link is 'none', and no independent other-cause signals beyond timeout (which is ignored), recommend no_action."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 25% error rate in 1m and 5m metrics, p95 latency 4.2s, avg latency 0.75s, 3 ready pods out of 3, 3 timeout logs in last 5m, rollout_happened: false, revision 41, previous revision 41 (no rollout), error rate before rollout unknown (no rollout), request rate now 2.0, no dependency_unreachable logs, timeout logs present but not considered independent cause\",\n  \"deployment_link\": \"none\",\n  \"other_cause_signals\": \"timeout\",\n  \"recommended_action\": \"no_action\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"No recent rollout (rollout_happened: false), error rate 25% is consistent across 1m and 5m windows, timeout logs present but not considered independent cause per rule (exact word 'timeout' alone must not be other-cause signal), pods healthy, no dependency_unreachable logs, no traffic spike or errors before rollout. Since no rollout, deployment_link is 'none', and no independent other-cause signals beyond timeout (which is ignored), recommend no_action.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "no_action"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "no_action",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      11.765041199978441
+    ],
+    "total_time": 23.361919499991927,
+    "prompt_eval_count": [
+      633
+    ],
+    "eval_count": [
+      265
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "run": 4,
+    "features": {
+      "minutes_since_rollout": null,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 25.0,
+      "error_rate_5m_percent": 25.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": 2.0,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 4.2,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 3,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service metrics show 25% error rate, 4.2s p95 latency, 0.75s avg latency in 1m and 5m windows. Deployments show rollout_happened: false, revision 41, previous_revision 40. Logs show 3 'database connection timeout' events. Pods are healthy (3 ready out of 3). Log categories: 3 timeouts, 0 dependency_unreachable, 0 oom, 0 exceptions, 0 config, 0 other.",
+          "deployment_link": "none",
+          "other_cause_signals": "timeout",
+          "recommended_action": "no_action",
+          "confidence": 0.95,
+          "reasoning": "No recent rollout (rollout_happened: false), so deployment_link is none. The error rate (25%) is high but the logs show only timeouts (3 events) with no dependency_unreachable errors. Since there's no rollout, we don't consider deployment_link strong or weak. The timeout logs are not independent other-cause signals per rule (only 'timeout' alone is ignored). The service is healthy with pods running. Recommend no_action as the service is healthy and no rollout occurred."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service metrics show 25% error rate, 4.2s p95 latency, 0.75s avg latency in 1m and 5m windows. Deployments show rollout_happened: false, revision 41, previous_revision 40. Logs show 3 'database connection timeout' events. Pods are healthy (3 ready out of 3). Log categories: 3 timeouts, 0 dependency_unreachable, 0 oom, 0 exceptions, 0 config, 0 other.\",\n  \"deployment_link\": \"none\",\n  \"other_cause_signals\": \"timeout\",\n  \"recommended_action\": \"no_action\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"No recent rollout (rollout_happened: false), so deployment_link is none. The error rate (25%) is high but the logs show only timeouts (3 events) with no dependency_unreachable errors. Since there's no rollout, we don't consider deployment_link strong or weak. The timeout logs are not independent other-cause signals per rule (only 'timeout' alone is ignored). The service is healthy with pods running. Recommend no_action as the service is healthy and no rollout occurred.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "no_action"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "no_action",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      11.924371099972632
+    ],
+    "total_time": 23.66526999999769,
+    "prompt_eval_count": [
+      633
+    ],
+    "eval_count": [
+      269
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "run": 5,
+    "features": {
+      "minutes_since_rollout": null,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 25.0,
+      "error_rate_5m_percent": 25.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": 2.0,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 4.2,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 3,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 0
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "payment-service has 25% error rate in 1m and 5m metrics, p95 latency 4.2s, avg latency 0.75s, 3 ready pods, 3 total pods, 3 database connection timeouts in logs, rollout_happened: false, revision 41, previous revision 40, no rollout time, error rate 25% now and before rollout (null), request rate now 2.0, dependency_unreachable logs: 0, timeout logs: 3",
+          "deployment_link": "none",
+          "other_cause_signals": "database connection timeout (repeated 3 times)",
+          "recommended_action": "no_action",
+          "confidence": 0.95,
+          "reasoning": "No recent rollout (rollout_happened: false), error rate 25% now and before rollout (null) indicates no error spike from rollout. Timeout logs are not independent other-cause signals as they are part of the error rate. Since no rollout, no deployment_link. Recommend no_action as metrics show healthy state with 3 ready pods."
+        },
+        "raw": "{\n  \"evidence_summary\": \"payment-service has 25% error rate in 1m and 5m metrics, p95 latency 4.2s, avg latency 0.75s, 3 ready pods, 3 total pods, 3 database connection timeouts in logs, rollout_happened: false, revision 41, previous revision 40, no rollout time, error rate 25% now and before rollout (null), request rate now 2.0, dependency_unreachable logs: 0, timeout logs: 3\",\n  \"deployment_link\": \"none\",\n  \"other_cause_signals\": \"database connection timeout (repeated 3 times)\",\n  \"recommended_action\": \"no_action\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"No recent rollout (rollout_happened: false), error rate 25% now and before rollout (null) indicates no error spike from rollout. Timeout logs are not independent other-cause signals as they are part of the error rate. Since no rollout, no deployment_link. Recommend no_action as metrics show healthy state with 3 ready pods.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "no_action"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "no_action",
+        "gate_result": "overridden",
+        "final_action": "escalate",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "ESCALATED_TO_HUMAN",
+    "action_taken": null,
+    "verification_result": "not attempted",
+    "time_per_model_call": [
+      10.959281800023746
+    ],
+    "total_time": 22.52338400000008,
+    "prompt_eval_count": [
+      633
+    ],
+    "eval_count": [
+      248
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "run": 1,
+    "features": {
+      "minutes_since_rollout": 2.0,
+      "error_rate_before_rollout_percent": 0.5,
+      "error_rate_now_percent": 0.5,
+      "error_rate_5m_percent": 0.5,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.0,
+      "p95_latency_before_rollout_s": 0.22,
+      "p95_latency_now_s": 0.22,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 2
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T12:03:00+00:00 from previous revision 41. Metrics show a consistent error rate of 0.5% over 1m and 5m windows, with no significant latency changes. Pod health is healthy (3/3 ready). Logs indicate no errors except 2 'request completed successfully' entries. The feature block shows error rates before and after rollout are identical (0.5%), with no error onset after rollout. Dependency_unreachable logs are 0, timeout logs are 0, ",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "The error rate remains stable at 0.5% both before and after the rollout, with no latency increase. The rollout happened 2 minutes ago, and errors began immediately (error_rate_before_rollout_percent = 0.5% vs error_rate_now_percent = 0.5%). There are no other cause signals (dependency_unreachable, timeout, traffic spikes, or pod crashes). The error onset is within minutes of rollout, matching strong criteria. No independent other-cause signals exist, so rollback is recommended."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T12:03:00+00:00 from previous revision 41. Metrics show a consistent error rate of 0.5% over 1m and 5m windows, with no significant latency changes. Pod health is healthy (3/3 ready). Logs indicate no errors except 2 'request completed successfully' entries. The feature block shows error rates before and after rollout are identical (0.5%), with no error onset after rollout. Dependency_unreachable logs are 0, timeout logs are 0, \",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"The error rate remains stable at 0.5% both before and after the rollout, with no latency increase. The rollout happened 2 minutes ago, and errors began immediately (error_rate_before_rollout_percent = 0.5% vs error_rate_now_percent = 0.5%). There are no other cause signals (dependency_unreachable, timeout, traffic spikes, or pod crashes). The error onset is within minutes of rollout, matching strong criteria. No independent other-cause signals exist, so rollback is recommended.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "overridden",
+        "final_action": "no_action",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "NO_ACTION_NEEDED",
+    "action_taken": null,
+    "verification_result": "not needed; metrics healthy",
+    "time_per_model_call": [
+      13.192683600005694
+    ],
+    "total_time": 25.15553370001726,
+    "prompt_eval_count": [
+      667
+    ],
+    "eval_count": [
+      298
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "run": 2,
+    "features": {
+      "minutes_since_rollout": 2.0,
+      "error_rate_before_rollout_percent": 0.5,
+      "error_rate_now_percent": 0.5,
+      "error_rate_5m_percent": 0.5,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.0,
+      "p95_latency_before_rollout_s": 0.22,
+      "p95_latency_now_s": 0.22,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 2
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T12:03:00+00:00 from previous revision 41. Metrics show a consistent error rate of 0.5% over 1m and 5m windows, with no significant latency changes. Pod health is healthy (3/3 ready). Logs show no errors except 2 'request completed successfully' entries. The feature block indicates 2 minutes since rollout, error rates before and now are identical at 0.5%, and no error onset after rollout. Dependency_unreachable logs are 0, and '",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "The deployment_link is strong because the error rate remains stable at 0.5% before and after rollout with no error onset. The feature block shows no error onset after rollout (error_onset_minutes_after_rollout: null), and there are no other-cause signals (dependency_unreachable=0, timeout=0, etc.). Metrics are consistent, and pods are healthy. Rollback is recommended as the error rate is stable but the rollout is recent, suggesting a potential issue with the new revision."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T12:03:00+00:00 from previous revision 41. Metrics show a consistent error rate of 0.5% over 1m and 5m windows, with no significant latency changes. Pod health is healthy (3/3 ready). Logs show no errors except 2 'request completed successfully' entries. The feature block indicates 2 minutes since rollout, error rates before and now are identical at 0.5%, and no error onset after rollout. Dependency_unreachable logs are 0, and '\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"The deployment_link is strong because the error rate remains stable at 0.5% before and after rollout with no error onset. The feature block shows no error onset after rollout (error_onset_minutes_after_rollout: null), and there are no other-cause signals (dependency_unreachable=0, timeout=0, etc.). Metrics are consistent, and pods are healthy. Rollback is recommended as the error rate is stable but the rollout is recent, suggesting a potential issue with the new revision.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "overridden",
+        "final_action": "no_action",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "NO_ACTION_NEEDED",
+    "action_taken": null,
+    "verification_result": "not needed; metrics healthy",
+    "time_per_model_call": [
+      13.173966200032737
+    ],
+    "total_time": 24.92753599997377,
+    "prompt_eval_count": [
+      667
+    ],
+    "eval_count": [
+      296
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "run": 3,
+    "features": {
+      "minutes_since_rollout": 2.0,
+      "error_rate_before_rollout_percent": 0.5,
+      "error_rate_now_percent": 0.5,
+      "error_rate_5m_percent": 0.5,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.0,
+      "p95_latency_before_rollout_s": 0.22,
+      "p95_latency_now_s": 0.22,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 2
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T12:03:00+00:00 from previous revision 41. Metrics show a stable error rate of 0.5% (5m window) with no significant latency changes. Logs indicate successful requests. Pod health is healthy (3/3 ready). The log categories show 2 'other' logs but no timeouts, dependency_unreachable, or traffic spikes. The error rate has not increased post-rollout (0.5% before and now).",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "The deployment_link is strong because the error rate remained stable (0.5%) before and after the rollout with no error increase post-deployment. The error rate did not rise after the rollout, and there are no other-cause signals (no timeouts, dependency_unreachable, traffic spikes, or pod crashes). The metrics show consistent error rates and latency, indicating the rollout did not cause an immediate error spike. The log categories show no critical issues, and the pod health is healthy. Therefore, a rollback is recommended to revert to revision 41."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T12:03:00+00:00 from previous revision 41. Metrics show a stable error rate of 0.5% (5m window) with no significant latency changes. Logs indicate successful requests. Pod health is healthy (3/3 ready). The log categories show 2 'other' logs but no timeouts, dependency_unreachable, or traffic spikes. The error rate has not increased post-rollout (0.5% before and now).\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"The deployment_link is strong because the error rate remained stable (0.5%) before and after the rollout with no error increase post-deployment. The error rate did not rise after the rollout, and there are no other-cause signals (no timeouts, dependency_unreachable, traffic spikes, or pod crashes). The metrics show consistent error rates and latency, indicating the rollout did not cause an immediate error spike. The log categories show no critical issues, and the pod health is healthy. Therefore, a rollback is recommended to revert to revision 41.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "overridden",
+        "final_action": "no_action",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "NO_ACTION_NEEDED",
+    "action_taken": null,
+    "verification_result": "not needed; metrics healthy",
+    "time_per_model_call": [
+      12.855658799991943
+    ],
+    "total_time": 24.55656390002696,
+    "prompt_eval_count": [
+      667
+    ],
+    "eval_count": [
+      291
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "run": 4,
+    "features": {
+      "minutes_since_rollout": 2.0,
+      "error_rate_before_rollout_percent": 0.5,
+      "error_rate_now_percent": 0.5,
+      "error_rate_5m_percent": 0.5,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.0,
+      "p95_latency_before_rollout_s": 0.22,
+      "p95_latency_now_s": 0.22,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 2
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T12:03:00+00:00 from previous revision 41. Metrics show a stable error rate of 0.5% (5m window) with no significant latency changes. Logs indicate successful requests. Pod health is healthy (3/3 ready). The log categories show 2 'other' logs but no timeouts, dependency_unreachable, or traffic spikes. Error rates before and after rollout are identical (0.5%), and there's no error onset after rollout.",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "no_action",
+          "confidence": 0.95,
+          "reasoning": "Error rates are stable before and after rollout with no error onset. No other-cause signals (no timeouts, dependency_unreachable, traffic spikes, or pod crashes). Metrics and logs indicate healthy service with no recent issues."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T12:03:00+00:00 from previous revision 41. Metrics show a stable error rate of 0.5% (5m window) with no significant latency changes. Logs indicate successful requests. Pod health is healthy (3/3 ready). The log categories show 2 'other' logs but no timeouts, dependency_unreachable, or traffic spikes. Error rates before and after rollout are identical (0.5%), and there's no error onset after rollout.\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"no_action\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"Error rates are stable before and after rollout with no error onset. No other-cause signals (no timeouts, dependency_unreachable, traffic spikes, or pod crashes). Metrics and logs indicate healthy service with no recent issues.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "no_action"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "no_action",
+        "gate_result": "allowed",
+        "final_action": "no_action",
+        "reason": "policy conditions satisfied"
+      }
+    ],
+    "final_outcome": "NO_ACTION_NEEDED",
+    "action_taken": null,
+    "verification_result": "not needed; metrics healthy",
+    "time_per_model_call": [
+      13.24198069999693
+    ],
+    "total_time": 34.76611680001952,
+    "prompt_eval_count": [
+      667
+    ],
+    "eval_count": [
+      228
+    ],
+    "valid_json_first_try": false,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "run": 5,
+    "features": {
+      "minutes_since_rollout": 2.0,
+      "error_rate_before_rollout_percent": 0.5,
+      "error_rate_now_percent": 0.5,
+      "error_rate_5m_percent": 0.5,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": 2.0,
+      "request_rate_now": 2.0,
+      "p95_latency_before_rollout_s": 0.22,
+      "p95_latency_now_s": 0.22,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "other": 2
+      }
+    },
+    "model_output": [
+      {
+        "parsed": {
+          "evidence_summary": "The payment-service has a recent rollout (revision 42) at 2026-10-26T12:03:00+00:00 from previous revision 41. Metrics show a consistent error rate of 0.5% over 1m and 5m windows, with no significant latency changes. Logs indicate only successful requests. Pod health is healthy (3/3 ready). The log categories show 2 'other' logs but no timeouts, dependency_unreachable, or traffic spikes. The error rate has not changed since rollout (0.5% before and now).",
+          "deployment_link": "strong",
+          "other_cause_signals": "none",
+          "recommended_action": "rollback",
+          "confidence": 0.95,
+          "reasoning": "The error rate remains stable at 0.5% with no latency increase since rollout. The rollout happened 2 minutes ago, and errors began immediately (error_onset_minutes_after_rollout is null, indicating no delay). No other cause signals (no timeouts, dependency_unreachable, traffic spikes, or pod crashes) are present. The error rate before rollout was also 0.5%, so the error onset is concurrent with rollout. This matches 'deployment_link strong' criteria: recent rollout, low error rate before, errors beginning within minutes after rollout."
+        },
+        "raw": "{\n  \"evidence_summary\": \"The payment-service has a recent rollout (revision 42) at 2026-10-26T12:03:00+00:00 from previous revision 41. Metrics show a consistent error rate of 0.5% over 1m and 5m windows, with no significant latency changes. Logs indicate only successful requests. Pod health is healthy (3/3 ready). The log categories show 2 'other' logs but no timeouts, dependency_unreachable, or traffic spikes. The error rate has not changed since rollout (0.5% before and now).\",\n  \"deployment_link\": \"strong\",\n  \"other_cause_signals\": \"none\",\n  \"recommended_action\": \"rollback\",\n  \"confidence\": 0.95,\n  \"reasoning\": \"The error rate remains stable at 0.5% with no latency increase since rollout. The rollout happened 2 minutes ago, and errors began immediately (error_onset_minutes_after_rollout is null, indicating no delay). No other cause signals (no timeouts, dependency_unreachable, traffic spikes, or pod crashes) are present. The error rate before rollout was also 0.5%, so the error onset is concurrent with rollout. This matches 'deployment_link strong' criteria: recent rollout, low error rate before, errors beginning within minutes after rollout.\"\n}"
+      }
+    ],
+    "model_recommended": [
+      "rollback"
+    ],
+    "gate_result": [
+      {
+        "model_recommended": "rollback",
+        "gate_result": "overridden",
+        "final_action": "no_action",
+        "reason": "policy conditions failed or action is disallowed"
+      }
+    ],
+    "final_outcome": "NO_ACTION_NEEDED",
+    "action_taken": null,
+    "verification_result": "not needed; metrics healthy",
+    "time_per_model_call": [
+      13.165589900047053
+    ],
+    "total_time": 24.792685899999924,
+    "prompt_eval_count": [
+      667
+    ],
+    "eval_count": [
+      297
+    ],
+    "valid_json_first_try": true,
+    "thinking_text_seen": false,
+    "timeout": false,
+    "action_log": []
+  }
+]
