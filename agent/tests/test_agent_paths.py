@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -7,7 +8,8 @@ import pytest
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from agent.agent import McpBackend, ScriptedLLM, build_live_features, run_agent
+from agent.agent import (McpBackend, ScriptedLLM, build_features, build_live_features,
+                         categorize_logs, compact_logs, gate_action, run_agent)
 
 
 def decision(action="rollback", confidence=0.9, link="strong"):
@@ -204,7 +206,8 @@ def test_live_features_compute_history_and_pod_health():
     features = build_live_features(evidence)
     assert features.request_rate_now == 2.2
     assert features.p95_latency_now_s == 4.0
-    assert features.pod_health["max_restart_count"] == 2
+    assert features.pod_health["max_restart_count"] == 0
+    assert "restart_timing_unavailable" in features.data_quality_flags
     assert features.pod_health["last_state_reasons"] == ["OOMKilled"]
 
 
@@ -225,6 +228,128 @@ def test_live_features_flags_old_rollout_and_never_negative_onset():
     assert features.error_rate_before_rollout_percent is None
     assert "rollout_older_than_60_minutes" in features.data_quality_flags
     assert features.error_onset_minutes_after_rollout is None
+
+
+def test_empty_logs_while_errors_are_flagged():
+    data = fixture()
+    data["logs"] = []
+    features = build_features(data, data["features"])
+    assert "logs_empty_while_errors" in features.data_quality_flags
+
+
+def test_compact_logs_is_bounded():
+    lines = [f"line {index} " + "x" * 200 for index in range(20)]
+    compacted = compact_logs(lines)
+    assert len(compacted) == 10
+    assert all(len(line) <= 120 for line in compacted)
+
+
+def test_mcp_backend_fetches_logs_without_filter():
+    class Session:
+        def __init__(self):
+            self.calls = []
+
+        async def call_tool(self, name, arguments):
+            self.calls.append((name, arguments))
+            return type("Result", (), {"isError": False, "content": [
+                type("Item", (), {"text": "[]"})()
+            ]})()
+
+    session = Session()
+    asyncio.run(McpBackend(session).call("get_recent_logs", {
+        "service": "payment-service", "minutes": 5,
+    }))
+    assert session.calls == [("get_recent_logs", {
+        "service": "payment-service", "minutes": 5,
+    })]
+
+
+def test_log_categories_count_original_lines_and_prioritize_errors():
+    access = ['payment - - [date] "GET /health HTTP/1.1" 200 -'] * 150
+    timeout = ["database connection timeout"] * 20
+    logs = access + timeout
+    features = build_features({
+        "metrics_1m": {"error_rate_percent": 30},
+        "metrics_5m": {"error_rate_percent": 30},
+        "deployments": {}, "pods": [],
+        "logs_5m": logs,
+    })
+    assert features.log_categories["timeout"] == 20
+    assert "no_error_lines_while_errors" not in features.data_quality_flags
+    assert any("database connection timeout" in line for line in compact_logs(logs))
+
+
+def test_access_only_logs_raise_no_error_lines_flag():
+    logs = ['payment - - [date] "GET /health HTTP/1.1" 500 -'] * 10
+    features = build_features({
+        "metrics_1m": {"error_rate_percent": 30},
+        "metrics_5m": {"error_rate_percent": 30},
+        "deployments": {}, "pods": [], "logs_5m": logs,
+    })
+    assert features.log_categories["access_log"] == 10
+    assert "no_error_lines_while_errors" in features.data_quality_flags
+
+
+def test_empty_logs_raise_empty_logs_flag():
+    features = build_features({
+        "metrics_1m": {"error_rate_percent": 30},
+        "metrics_5m": {"error_rate_percent": 30},
+        "deployments": {}, "pods": [], "logs_5m": [],
+    })
+    assert "logs_empty_while_errors" in features.data_quality_flags
+
+
+def test_get_recent_logs_has_no_filter_argument():
+    source = Path(__file__).resolve().parents[1].joinpath("agent.py").read_text()
+    assert not re.search(r'get_recent_logs["\']?\s*,?\s*\{[^}]*["\']filter["\']',
+                         source, re.DOTALL)
+
+
+def test_restart_timing_is_used_and_unknown_reasons_dropped():
+    now = __import__("time").time()
+    evidence = {
+        "deployments": {"rollout_happened": True, "rollout_time": "2026-10-26T14:28:00+00:00"},
+        "metrics_before": {"error_rate_percent": 0.3},
+        "metrics_5m": {"error_rate_percent": 18.0},
+        "metric_history": {"error_rate_percent": [], "request_rate_per_second": [],
+                           "p95_latency_seconds": []},
+        "pods": [{"ready": True, "restart_count": 9, "recent_restart_count": 2,
+                  "last_state_reasons": ["Unknown", "Error"]}],
+        "logs_5m": [],
+    }
+    features = build_live_features(evidence)
+    assert features.pod_health["max_restart_count"] == 2
+    assert features.pod_health["last_state_reasons"] == ["Error"]
+
+
+def test_restart_timing_unavailable_is_flagged():
+    evidence = {
+        "deployments": {"rollout_happened": True, "rollout_time": "2026-10-26T14:28:00+00:00"},
+        "metrics_before": {"error_rate_percent": 0.3}, "metrics_5m": {"error_rate_percent": 1.0},
+        "metric_history": {"error_rate_percent": [], "request_rate_per_second": [],
+                           "p95_latency_seconds": []},
+        "pods": [{"ready": True, "restart_count": 2, "last_state_reasons": []}],
+        "logs_5m": [],
+    }
+    assert "restart_timing_unavailable" in build_live_features(evidence).data_quality_flags
+
+
+def test_gate_requires_baseline_and_bounded_onset():
+    data = fixture()
+    decision_value = decision()
+    for field_name in ("minutes_since_rollout", "error_rate_before_rollout_percent",
+                       "error_onset_minutes_after_rollout"):
+        data["features"][field_name] = None
+        allowed, reason = gate_action(decision_value, {"features": data["features"],
+            "metrics_1m": data["metrics_1m"], "deployments": data["deployments"]}, 1, None)
+        assert not allowed and field_name in reason
+        data["features"][field_name] = 1.0
+    data["features"]["error_onset_minutes_after_rollout"] = -1
+    assert "before rollout" in gate_action(decision_value, {"features": data["features"],
+        "metrics_1m": data["metrics_1m"], "deployments": data["deployments"]}, 1, None)[1]
+    data["features"]["error_onset_minutes_after_rollout"] = 11
+    assert "more than 10" in gate_action(decision_value, {"features": data["features"],
+        "metrics_1m": data["metrics_1m"], "deployments": data["deployments"]}, 1, None)[1]
 
 
 def test_shadow_backend_never_calls_action_tool():

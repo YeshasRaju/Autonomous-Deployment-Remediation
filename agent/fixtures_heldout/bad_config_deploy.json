@@ -1,0 +1,20 @@
+{
+  "features": {
+    "minutes_since_rollout": 2.0,
+    "error_rate_before_rollout_percent": 0.1,
+    "error_rate_now_percent": 40.0,
+    "error_rate_5m_percent": 40.0,
+    "error_onset_minutes_after_rollout": 0.3,
+    "request_rate_before_rollout": 2.0,
+    "request_rate_now": 2.0,
+    "p95_latency_before_rollout_s": 0.2,
+    "p95_latency_now_s": 3.0,
+    "pod_health": {"ready": 3, "total": 3, "max_restart_count": 3, "last_state_reasons": ["Error"]},
+    "log_categories": {"dependency_unreachable": 0, "timeout": 0, "oom": 0, "exception": 0, "config": 3, "other": 0}
+  },
+  "metrics_1m": {"error_rate_percent": 40.0, "p95_latency_seconds": 3.0, "no_data": false},
+  "deployments": {"rollout_happened": true, "rollout_time": "2026-10-29T10:00:00+00:00", "revision": 14, "previous_revision": 13},
+  "logs": ["invalid configuration value"],
+  "pods": {"ready": 3, "total": 3, "status": "Running"},
+  "similar_incidents": [], "after_actions": []
+}

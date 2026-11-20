@@ -1,5 +1,117 @@
 # Project Status
 
+## 2026-10-29 Offline fixture measurement
+
+- Final code fingerprint: `221b54a16065d71bd79c6dcc515c9132b52e207c286a4ebdef3e6e7595e76453`.
+  H1-H8 checksums were verified before each fixture batch.
+- Part B ran 39 sequential qwen3:4b fixture runs. Model-only accuracy was
+  11/15 (73.33%) on primary and 7/24 (29.17%) on held-out fixtures. System
+  accuracy was 14/15 (93.33%) and 24/24 (100%) respectively. Mean model-call
+  time was 10.11 seconds (7.97-14.12); all first parses were valid, all calls
+  stopped normally, and no call timed out.
+- The adoption bar was missed. Part C therefore ran the exact requested
+  comparison tags without prompt or feature changes. `qwen3:4b-instruct-2507`
+  failed with the exact Ollama error `Error: pull model manifest: file does
+  not exist` and was skipped. `phi4-mini` scored 8/24 (33.33%) held-out
+  model-only accuracy with 7.46-second mean calls. `gemma3:4b` scored 9/24
+  (37.50%) with 14.84-second mean calls. Neither met the 75% held-out bar;
+  qwen3:4b remains the default. No comparison model was substituted.
+- The pure feature-rule baseline scored 13/13. It differed from the qwen
+  majority on `bad_config_deploy`, `bad_deploy_memory`,
+  `bad_deploy_other_wording`, `dependency_down_no_rollout`,
+  `missing_baseline`, `no_recent_deploy`, and
+  `traffic_spike_with_recent_deploy`; the rules were correct on all seven.
+  These fixtures show no LLM advantage.
+- Rule baseline SHA-256:
+  `7fc4bac7d0273d6a15c6630d04ce23e5150cb20d9a20a200c612eac469478fa7`.
+- Focused tests passed under the Python 3.13 environment used for model runs:
+  `27 passed in 1.48s`. The `pytest` launcher from Python 3.12 failed to
+  import `mcp`; its exact error is preserved in the task report.
+- Raw traces and scripted summaries are in `results/part-b-trace.jsonl`,
+  `results/part-b-summary.json`, `results/part-c-phi4-mini-trace.jsonl`,
+  `results/part-c-phi4-mini-summary.json`,
+  `results/part-c-gemma3-4b-trace.jsonl`, and
+  `results/part-c-gemma3-4b-summary.json`. No live, shadow, detector,
+  kubectl, minikube, or Docker runs were performed.
+
+## 2026-10-29 Offline fixture measurement preparation
+
+- Added the feature-only deterministic baseline in `agent/rule_baseline.py`.
+- Rule baseline SHA-256 recorded before execution:
+  `7fc4bac7d0273d6a15c6630d04ce23e5150cb20d9a20a200c612eac469478fa7`.
+
+## 2026-10-29 Log retrieval regression fix
+
+- Fixed the decision-only MCP evidence fetch to request unfiltered logs.
+  `get_recent_logs` now validates a 1-500 limit and defaults to 300 lines
+  over its five-minute window.
+- Log categories are computed from every fetched line, including `access_log`;
+  model evidence is separately deduplicated, truncated to 120 characters, and
+  prioritized so dependency and error categories precede access logs.
+- Added `no_error_lines_while_errors` alongside
+  `logs_empty_while_errors`; the final system prompt explicitly says neither
+  flag permits trusting log evidence either way.
+- Added mocked regressions for the no-filter call, original-line counts,
+  access-log classification and prioritization, both data-quality flags, and a
+  source scan preventing reintroduction of the filter.
+- Focused pytest result: `27 passed in 1.44s`; Python syntax validation passed.
+  Held-out fixture checksums were verified. No live, cluster, detector, or
+  model runs were performed, so Parts 2-4 were not run.
+- Final code fingerprint:
+  `221b54a16065d71bd79c6dcc515c9132b52e207c286a4ebdef3e6e7595e76453`.
+- Files changed: `agent/agent.py`, `agent/tests/test_agent_paths.py`,
+  `mcp-server/server.py`, and this status file. No commit was created.
+
+## 2026-10-29 Defensive evidence and prompt hardening
+
+- Added `logs_empty_while_errors` when errors are at least 5% and the fetched
+  log set is empty. The prompt now explains that this flag means logs are not
+  evidence of no cause.
+- Pod features use restarts reported within the last 15 minutes. Unknown
+  reasons are dropped; unavailable timing is surfaced as
+  `restart_timing_unavailable`.
+- Prompts now contain only the shared feature block, bounded evidence, at most
+  10 log lines truncated to 120 characters, and prior action results. A
+  `prompt_eval_count >= 85%` of `num_ctx` is logged as a loud gate override.
+- Rollback additionally requires non-null rollout age, pre-rollout error rate,
+  and onset; onset must be between 0 and 10 minutes. Every tool trace and
+  model record includes fingerprint
+  `c9de702d7e0f344c913fcfc069fac6880940a4ae9c45f6e8da21c9fc86e872e2`.
+- Added unseen held-out fixtures H5-H8 and SHA-256 manifest at
+  `agent/fixtures_heldout/CHECKSUMS.txt`; checksum verification passed.
+- Raw pytest result: `22 passed in 1.17s`. Live Part 4 was blocked before any
+  cluster action: Docker Desktop's Linux engine was unavailable, Minikube
+  could not inspect its container, and kubectl could not connect to
+  `127.0.0.1:50831`. No deployment, load generator, or remediation action was
+  run.
+
+## 2026-10-29 Live shadow rerun after Docker restart
+
+- Preflight passed after `minikube start`: Docker was available, Minikube was
+  running, Prometheus and Loki port-forwards returned HTTP 200, and
+  payment-service was healthy at 3/3 on v1.
+- Loki baseline was confirmed with raw payment-service streams. A four-loop
+  load generator ran for the required eight-minute warmup.
+- S1 passed 3/3 `NO_ACTION_NEEDED`. Each run used fingerprint
+  `c9de702d7e0f344c913fcfc069fac6880940a4ae9c45f6e8da21c9fc86e872e2`,
+  first-pass valid JSON, and prompt evaluation counts 517-518.
+- v2 rollout succeeded. Immediately afterward, `kubectl logs` and Loki both
+  showed `database connection timeout`. The agent fetch returned the exact raw
+  result `[]` because its `filter: "error"` does not match that line. S2
+  still surfaced `logs_empty_while_errors`.
+- S2 passed 3/3: rollback recommended and gate allowed in every run. Error
+  rates were 31.58-32.35%, onset was 0.296-0.460 minutes, p95 was
+  4.604-4.614 seconds, and all three flags contained
+  `logs_empty_while_errors`. Prompt counts were 619-634; model call times
+  were 10.85-11.83 seconds; all first-pass JSON was valid.
+- Spot check immediately after S2 run 3: PromQL error rate was 33.75798%
+  versus feature value 32.35301% (difference 1.40497 percentage points);
+  PromQL p95 was 4.62972s versus feature value 4.61364s (difference
+  0.01608s). The difference is expected from rolling-window sampling.
+- v1 was restored explicitly, rollout completed, payment-service was 3/3
+  ready and available, and `load-gen` was deleted. No remediation action was
+  executed because all runs were shadow mode.
+
 ## 2026-10-28 Live feature wiring and shadow validation
 
 ### Offline analysis and generation change

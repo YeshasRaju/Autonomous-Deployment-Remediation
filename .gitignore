@@ -4,3 +4,17 @@ mcp-server/__pycache__/
 agent/__pycache__/
 agent/*.jsonl
 agent/*.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.tmp
+*.log
+# Legacy/local scripts
+agent/legacy_loop.py
+agent/run_fixtures.py
+
+# Generated shadow-run artifacts
+results/shadow-s1-final-*
+results/shadow-s2-final-*
+results/shadow-s2-logcheck-*
+results/shadow-s2-logcheck.*

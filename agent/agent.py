@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import logging
 import os
@@ -68,6 +69,9 @@ An application error such as a timeout is not independently another cause; ignor
 Recommend rollback only for strong with no independent other-cause signals and unhealthy metrics.
 Recommend escalate for weak, none, or independent other-cause signals. Recommend no_action when healthy.
 Recommend restart only in a follow-up round after an unsuccessful allowed rollback. Never invent revisions or actions; the code supplies the rollback target.
+If data_quality_flags contains logs_empty_while_errors or no_error_lines_while_errors,
+logs were unavailable or lacked recognized error lines while errors were present; do
+not trust log evidence either way.
 /no_think"""
 
 
@@ -100,14 +104,36 @@ LOG_CATEGORY_KEYWORDS = {
 }
 
 
+ACCESS_LOG_PATTERN = re.compile(
+    r'"(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)\s+\S+\s+HTTP/\d(?:\.\d)?"\s+\d{3}\b',
+    re.IGNORECASE,
+)
+
+
 def categorize_logs(logs: list[str]) -> dict[str, int]:
-    categories = {key: 0 for key in (*LOG_CATEGORY_KEYWORDS, "other")}
+    categories = {key: 0 for key in (*LOG_CATEGORY_KEYWORDS, "access_log", "other")}
     for line in logs:
-        lowered = line.lower()
-        category = next((name for name, words in LOG_CATEGORY_KEYWORDS.items()
-                         if any(word in lowered for word in words)), "other")
-        categories[category] += 1
+        categories[_log_category(line)] += 1
     return categories
+
+
+def _log_category(line: str) -> str:
+    lowered = line.lower()
+    category = next((name for name, words in LOG_CATEGORY_KEYWORDS.items()
+                     if any(word in lowered for word in words)), "other")
+    return "access_log" if category == "other" and ACCESS_LOG_PATTERN.search(line) else category
+
+
+def _log_quality_flags(error_rate: Any, logs: list[Any]) -> list[str]:
+    if error_rate is None or float(error_rate) < 5:
+        return []
+    if not logs:
+        return ["logs_empty_while_errors"]
+    categories = categorize_logs([str(line) for line in logs])
+    error_categories = {"dependency_unreachable", "timeout", "oom", "exception", "config"}
+    if not any(categories[category] for category in error_categories):
+        return ["no_error_lines_while_errors"]
+    return []
 
 
 def _minutes_since(rollout_time: str | None) -> float | None:
@@ -119,12 +145,22 @@ def _minutes_since(rollout_time: str | None) -> float | None:
 
 def build_features(evidence: dict[str, Any], supplied: dict[str, Any] | None = None) -> FeatureSet:
     if supplied:
-        return FeatureSet(**supplied)
+        values = dict(supplied)
+        flags = list(values.get("data_quality_flags", []))
+        metrics = evidence.get("metrics_1m", {})
+        logs = evidence.get("logs_5m", evidence.get("logs", []))
+        for flag in _log_quality_flags(metrics.get("error_rate_percent"), logs):
+            if flag not in flags:
+                flags.append(flag)
+        values["data_quality_flags"] = flags
+        return FeatureSet(**values)
     metrics_1m = evidence["metrics_1m"]
     metrics_5m = evidence["metrics_5m"]
     deployments = evidence["deployments"]
     pods = evidence["pods"]
     pod_items = pods if isinstance(pods, list) else [pods]
+    flags = []
+    flags.extend(_log_quality_flags(metrics_1m.get("error_rate_percent"), evidence.get("logs_5m", [])))
     return FeatureSet(
         minutes_since_rollout=_minutes_since(deployments.get("rollout_time")),
         error_rate_before_rollout_percent=None,
@@ -143,7 +179,7 @@ def build_features(evidence: dict[str, Any], supplied: dict[str, Any] | None = N
                                    if pod.get("last_state_reason")],
         },
         log_categories=categorize_logs(evidence["logs_5m"]),
-        data_quality_flags=[],
+        data_quality_flags=flags,
     )
 
 
@@ -179,9 +215,10 @@ def build_live_features(evidence: dict[str, Any]) -> FeatureSet:
                 break
     pods = evidence["pods"]
     pod_items = pods if isinstance(pods, list) else [pods]
-    max_restarts = max((int(pod.get("restart_count", 0)) for pod in pod_items), default=0)
+    timing_available = all("recent_restart_count" in pod for pod in pod_items)
+    max_restarts = max((int(pod.get("recent_restart_count", 0)) for pod in pod_items), default=0)
     reasons = [reason for pod in pod_items for reason in pod.get("last_state_reasons", [])
-               if reason]
+               if reason and reason != "Unknown"]
     before_available = minutes is not None and minutes <= 60 and rollout_timestamp is not None
     flags = []
     if minutes is not None and minutes > 60:
@@ -193,6 +230,11 @@ def build_live_features(evidence: dict[str, Any]) -> FeatureSet:
         flags.append("no_traffic_before_rollout")
     if history.get("no_data"):
         flags.append("no_metric_data")
+    if not timing_available:
+        flags.append("restart_timing_unavailable")
+    flags.extend(_log_quality_flags(
+        evidence["metrics_5m"].get("error_rate_percent"), evidence.get("logs_5m", [])
+    ))
     return FeatureSet(
         minutes_since_rollout=minutes,
         error_rate_before_rollout_percent=(
@@ -230,17 +272,64 @@ def strip_thinking(text: str) -> str:
     return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE).strip()
 
 
-def compact_logs(logs: list[Any], limit: int = 20) -> list[str]:
+def compact_logs(logs: list[Any], limit: int = 10) -> list[str]:
     counts: dict[str, int] = {}
     order: list[str] = []
     for item in logs:
-        line = str(item)
+        line = str(item)[:120]
         if line not in counts:
             order.append(line)
             counts[line] = 0
         counts[line] += 1
+    priority = {"dependency_unreachable": 0, "oom": 1, "exception": 2,
+                "config": 3, "timeout": 4, "other": 5, "access_log": 6}
+    positions = {line: index for index, line in enumerate(order)}
+    order.sort(key=lambda line: (priority[_log_category(line)], positions[line]))
     return [f"{line} (repeated {counts[line]} times)" if counts[line] > 1 else line
             for line in order[:limit]]
+
+
+def code_fingerprint() -> str:
+    digest = hashlib.sha256()
+    for path in (Path(__file__), SERVER):
+        digest.update(path.read_bytes())
+    digest.update(SYSTEM_PROMPT.encode())
+    digest.update(json.dumps(DECISION_SCHEMA, sort_keys=True).encode())
+    return digest.hexdigest()
+
+
+def gate_action(decision: dict[str, Any], evidence: dict[str, Any], round_number: int,
+                action_taken: str | None) -> tuple[bool, str]:
+    features = evidence["features"]
+    if decision["recommended_action"] == "rollback" and round_number == 1:
+        required = ("minutes_since_rollout", "error_rate_before_rollout_percent",
+                    "error_onset_minutes_after_rollout")
+        for field_name in required:
+            if features.get(field_name) is None:
+                return False, f"GATE OVERRIDE: baseline missing ({field_name})"
+        onset = features["error_onset_minutes_after_rollout"]
+        if onset < 0:
+            return False, "GATE OVERRIDE: error onset before rollout"
+        if onset > 10:
+            return False, "GATE OVERRIDE: error onset more than 10 minutes after rollout"
+        metrics = evidence["metrics_1m"]
+        threshold = ((metrics.get("error_rate_percent") is not None and float(metrics["error_rate_percent"]) >= 10)
+                     or (metrics.get("p95_latency_seconds") is not None and float(metrics["p95_latency_seconds"]) >= 2))
+        allowed = (evidence["deployments"].get("rollout_happened") is True
+                   and threshold and decision["confidence"] >= 0.7
+                   and decision["deployment_link"] == "strong")
+        return allowed, "policy conditions satisfied" if allowed else "GATE OVERRIDE: policy conditions failed"
+    if decision["recommended_action"] == "restart" and round_number == 2 and action_taken == "rollback":
+        return True, "policy conditions satisfied"
+    metrics = evidence["metrics_1m"]
+    healthy = (not metrics.get("no_data", True)
+               and metrics.get("error_rate_percent") is not None
+               and metrics.get("p95_latency_seconds") is not None
+               and float(metrics["error_rate_percent"]) < 10
+               and float(metrics["p95_latency_seconds"]) < 2)
+    if decision["recommended_action"] == "no_action" and healthy:
+        return True, "policy conditions satisfied"
+    return False, "GATE OVERRIDE: policy conditions failed or action is disallowed"
 
 
 def validate_decision(value: Any) -> dict[str, Any]:
@@ -392,13 +481,15 @@ async def run_agent(trigger: str, log_path: Path | None, fixture_name: str | Non
             logger.info("SHADOW MODE: real reads, no actions")
 
     trace: list[dict[str, Any]] = []
+    fingerprint = code_fingerprint()
     model_decisions: list[dict[str, Any]] = []
     gate_events: list[dict[str, Any]] = []
     try:
         async def call(name: str, args: dict[str, Any]) -> Any:
             value = await backend.call(name, args)
             trace.append({"timestamp": utc_now(), "kind": "tool_call", "tool": name,
-                          "arguments": args, "result": value, "shadow": shadow})
+                          "arguments": args, "result": value, "shadow": shadow,
+                          "code_fingerprint": fingerprint})
             logger.info(json.dumps(trace[-1], default=str))
             return value
 
@@ -409,7 +500,7 @@ async def run_agent(trigger: str, log_path: Path | None, fixture_name: str | Non
         evidence.update({
             "metrics_1m": await call("get_service_metrics", {"service": "payment-service", "window_minutes": 1}),
             "metrics_5m": await call("get_service_metrics", {"service": "payment-service", "window_minutes": 5}),
-            "logs_5m": compact_logs(await call("get_recent_logs", {"service": "payment-service", "minutes": 5, "filter": "error"})),
+            "logs_5m": await call("get_recent_logs", {"service": "payment-service", "minutes": 5}),
             "pods": await call("get_pod_status", {"service": "payment-service"}),
             "similar_incidents": await call("get_similar_incidents", {"service": "payment-service"}),
         })
@@ -441,11 +532,18 @@ async def run_agent(trigger: str, log_path: Path | None, fixture_name: str | Non
 
         for round_number in (1, 2):
             history = json.dumps(rounds, separators=(",", ":"))
-            model_evidence = dict(evidence)
-            model_evidence.pop("metric_history", None)
-            model_evidence.pop("metrics_before", None)
-            prompt = json.dumps({"trigger": trigger, "evidence": model_evidence, "actions_and_results": history,
-                                 "round": round_number}, separators=(",", ":"))
+            features = evidence["features"]
+            compact_evidence = {
+                "trigger": trigger,
+                "rollout": {key: evidence["deployments"].get(key)
+                            for key in ("rollout_happened", "revision", "previous_revision")},
+                "features": features,
+                "logs": compact_logs(evidence["logs_5m"]),
+                "similar_incidents": evidence["similar_incidents"],
+                "actions_and_results": history,
+                "round": round_number,
+            }
+            prompt = json.dumps(compact_evidence, separators=(",", ":"))
             call_start = time.perf_counter()
             try:
                 raw = await asyncio.to_thread(model_call, [
@@ -492,7 +590,8 @@ async def run_agent(trigger: str, log_path: Path | None, fixture_name: str | Non
                             "duration_seconds": duration, "prompt_eval_count": raw.get("prompt_eval_count"),
                             "eval_count": raw.get("eval_count"), "valid_json_first_try": valid_first,
                             "thinking_text_seen": thinking, "done_reason": raw.get("done_reason"),
-                            "num_predict": 450}
+                            "num_predict": 450, "code_fingerprint": fingerprint,
+                            "prompt_chars": len(prompt)}
             model_decisions.append(model_record)
             logger.info(json.dumps({"kind": "raw_model_response", **model_record}, default=str))
             if round_number == 2 and decision["recommended_action"] == "rollback":
@@ -503,18 +602,18 @@ async def run_agent(trigger: str, log_path: Path | None, fixture_name: str | Non
             p95_latency = metrics.get("p95_latency_seconds")
             threshold = ((error_rate is not None and float(error_rate) >= 10)
                          or (p95_latency is not None and float(p95_latency) >= 2))
+            allowed, reason = gate_action(decision, evidence, round_number, action_taken)
+            prompt_count = raw.get("prompt_eval_count")
+            if prompt_count is not None and prompt_count >= CONFIG.num_ctx * 0.85:
+                allowed = False
+                reason = f"GATE OVERRIDE: prompt_eval_count {prompt_count} >= 85% of num_ctx {CONFIG.num_ctx}"
+                logger.info(json.dumps({"kind": "prompt_size_guard", "error": reason,
+                                        "code_fingerprint": fingerprint}))
             healthy = (not metrics.get("no_data", True)
                        and error_rate is not None and p95_latency is not None
                        and float(error_rate) < 10 and float(p95_latency) < 2)
-            allowed = (decision["recommended_action"] == "rollback" and round_number == 1
-                       and evidence["deployments"].get("rollout_happened") is True
-                       and threshold and decision["confidence"] >= 0.7
-                       and decision["deployment_link"] == "strong") or (
-                       decision["recommended_action"] == "restart" and round_number == 2
-                       and action_taken == "rollback") or (
-                       decision["recommended_action"] == "no_action" and not threshold)
-            final_action = "no_action" if healthy else (decision["recommended_action"] if allowed else "escalate")
-            reason = "policy conditions satisfied" if allowed else "policy conditions failed or action is disallowed"
+            final_action = "no_action" if healthy else (
+                decision["recommended_action"] if allowed else "escalate")
             event = {"model_recommended": decision["recommended_action"], "gate_result": "allowed" if allowed else "overridden",
                      "final_action": final_action, "reason": reason}
             gate_events.append(event)

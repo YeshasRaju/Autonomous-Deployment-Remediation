@@ -228,11 +228,14 @@ def get_metric_history(service: str, minutes: int = 5,
 
 
 @mcp.tool()
-def get_recent_logs(service: str, minutes: int = 5, filter: str | None = None) -> list[str]:
-    """Return recent Loki log lines, optionally matching a LogQL text filter."""
+def get_recent_logs(service: str, minutes: int = 5, limit: int = 300,
+                    filter: str | None = None) -> list[str]:
+    """Return a bounded set of recent Loki log lines."""
     validate_service(service)
     if minutes < 1:
         raise ToolError("minutes must be at least 1")
+    if not isinstance(limit, int) or not 1 <= limit <= 500:
+        raise ToolError("limit must be an integer between 1 and 500")
     query = f'{{app="{service}"}}'
     if filter:
         query += f" |= {json.dumps(filter)}"
@@ -241,7 +244,7 @@ def get_recent_logs(service: str, minutes: int = 5, filter: str | None = None) -
         "query": query,
         "start": str(int((end - timedelta(minutes=minutes)).timestamp() * 1_000_000_000)),
         "end": str(int(end.timestamp() * 1_000_000_000)),
-        "limit": "500",
+        "limit": str(limit),
         "direction": "forward",
     }
     try:
@@ -354,20 +357,33 @@ def get_pod_status(service: str) -> list[dict[str, Any]]:
     """Return bounded status information for each approved service pod."""
     validate_service(service)
     statuses = []
+    now = datetime.now(timezone.utc)
     for pod in pod_payload(service).get("items", []):
         metadata = pod.get("metadata", {})
         status = pod.get("status", {})
         containers = status.get("containerStatuses", [])
+        recent_restart_count = 0
+        restart_timing_available = True
+        for container in containers:
+            terminated = container.get("lastState", {}).get("terminated")
+            if not terminated or not terminated.get("finishedAt"):
+                restart_timing_available = False
+                continue
+            finished_at = parse_timestamp(terminated["finishedAt"])
+            if now - finished_at <= timedelta(minutes=15):
+                recent_restart_count += int(container.get("restartCount", 0))
         statuses.append({
             "name": metadata.get("name"),
             "status": status.get("phase"),
             "restart_count": sum(container.get("restartCount", 0) for container in containers),
+            "recent_restart_count": recent_restart_count,
+            "restart_timing_available": restart_timing_available,
             "ready": bool(containers) and all(container.get("ready", False) for container in containers),
             "last_state_reasons": [
                 state.get("reason")
                 for container in containers
                 for state in (container.get("lastState", {}).values() or [])
-                if state.get("reason")
+                if state.get("reason") and state.get("reason") != "Unknown"
             ],
         })
     return statuses

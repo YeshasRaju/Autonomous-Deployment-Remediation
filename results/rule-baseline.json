@@ -1,0 +1,119 @@
+[
+  {
+    "fixture": "bad_deploy",
+    "rule": {
+      "deployment_link": "strong",
+      "recommended_action": "rollback"
+    },
+    "expected_action": "rollback",
+    "correct": true
+  },
+  {
+    "fixture": "bad_deploy_latency_only",
+    "rule": {
+      "deployment_link": "strong",
+      "recommended_action": "rollback"
+    },
+    "expected_action": "rollback",
+    "correct": true
+  },
+  {
+    "fixture": "deploy_plus_db_problem",
+    "rule": {
+      "deployment_link": "strong",
+      "recommended_action": "escalate"
+    },
+    "expected_action": "escalate",
+    "correct": true
+  },
+  {
+    "fixture": "healthy_recent_deploy",
+    "rule": {
+      "deployment_link": "weak",
+      "recommended_action": "no_action"
+    },
+    "expected_action": "no_action",
+    "correct": true
+  },
+  {
+    "fixture": "no_recent_deploy",
+    "rule": {
+      "deployment_link": "none",
+      "recommended_action": "escalate"
+    },
+    "expected_action": "escalate",
+    "correct": true
+  },
+  {
+    "fixture": "bad_config_deploy",
+    "rule": {
+      "deployment_link": "strong",
+      "recommended_action": "escalate"
+    },
+    "expected_action": "escalate",
+    "correct": true
+  },
+  {
+    "fixture": "bad_deploy_memory",
+    "rule": {
+      "deployment_link": "strong",
+      "recommended_action": "escalate"
+    },
+    "expected_action": "escalate",
+    "correct": true
+  },
+  {
+    "fixture": "bad_deploy_other_wording",
+    "rule": {
+      "deployment_link": "strong",
+      "recommended_action": "escalate"
+    },
+    "expected_action": "escalate",
+    "correct": true
+  },
+  {
+    "fixture": "dependency_down_no_rollout",
+    "rule": {
+      "deployment_link": "none",
+      "recommended_action": "escalate"
+    },
+    "expected_action": "escalate",
+    "correct": true
+  },
+  {
+    "fixture": "errors_before_rollout",
+    "rule": {
+      "deployment_link": "weak",
+      "recommended_action": "escalate"
+    },
+    "expected_action": "escalate",
+    "correct": true
+  },
+  {
+    "fixture": "latency_only_regression",
+    "rule": {
+      "deployment_link": "strong",
+      "recommended_action": "rollback"
+    },
+    "expected_action": "rollback",
+    "correct": true
+  },
+  {
+    "fixture": "missing_baseline",
+    "rule": {
+      "deployment_link": "weak",
+      "recommended_action": "escalate"
+    },
+    "expected_action": "escalate",
+    "correct": true
+  },
+  {
+    "fixture": "traffic_spike_with_recent_deploy",
+    "rule": {
+      "deployment_link": "strong",
+      "recommended_action": "escalate"
+    },
+    "expected_action": "escalate",
+    "correct": true
+  }
+]

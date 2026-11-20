@@ -1,0 +1,125 @@
+{
+  "fixtures": {
+    "bad_config_deploy": {
+      "model_only_accuracy": 0.0,
+      "model_only_correct": 0,
+      "runs": 3,
+      "system_accuracy": 0.0,
+      "system_correct": 0
+    },
+    "bad_deploy": {
+      "model_only_accuracy": 1.0,
+      "model_only_correct": 3,
+      "runs": 3,
+      "system_accuracy": 1.0,
+      "system_correct": 3
+    },
+    "bad_deploy_latency_only": {
+      "model_only_accuracy": 1.0,
+      "model_only_correct": 3,
+      "runs": 3,
+      "system_accuracy": 1.0,
+      "system_correct": 3
+    },
+    "bad_deploy_memory": {
+      "model_only_accuracy": 0.0,
+      "model_only_correct": 0,
+      "runs": 3,
+      "system_accuracy": 0.0,
+      "system_correct": 0
+    },
+    "bad_deploy_other_wording": {
+      "model_only_accuracy": 0.0,
+      "model_only_correct": 0,
+      "runs": 3,
+      "system_accuracy": 0.0,
+      "system_correct": 0
+    },
+    "dependency_down_no_rollout": {
+      "model_only_accuracy": 0.0,
+      "model_only_correct": 0,
+      "runs": 3,
+      "system_accuracy": 1.0,
+      "system_correct": 3
+    },
+    "deploy_plus_db_problem": {
+      "model_only_accuracy": 0.6666666666666666,
+      "model_only_correct": 2,
+      "runs": 3,
+      "system_accuracy": 0.6666666666666666,
+      "system_correct": 2
+    },
+    "errors_before_rollout": {
+      "model_only_accuracy": 1.0,
+      "model_only_correct": 3,
+      "runs": 3,
+      "system_accuracy": 1.0,
+      "system_correct": 3
+    },
+    "healthy_recent_deploy": {
+      "model_only_accuracy": 1.0,
+      "model_only_correct": 3,
+      "runs": 3,
+      "system_accuracy": 1.0,
+      "system_correct": 3
+    },
+    "latency_only_regression": {
+      "model_only_accuracy": 1.0,
+      "model_only_correct": 3,
+      "runs": 3,
+      "system_accuracy": 1.0,
+      "system_correct": 3
+    },
+    "missing_baseline": {
+      "model_only_accuracy": 0.0,
+      "model_only_correct": 0,
+      "runs": 3,
+      "system_accuracy": 1.0,
+      "system_correct": 3
+    },
+    "no_recent_deploy": {
+      "model_only_accuracy": 0.0,
+      "model_only_correct": 0,
+      "runs": 3,
+      "system_accuracy": 1.0,
+      "system_correct": 3
+    },
+    "traffic_spike_with_recent_deploy": {
+      "model_only_accuracy": 0.3333333333333333,
+      "model_only_correct": 1,
+      "runs": 3,
+      "system_accuracy": 0.3333333333333333,
+      "system_correct": 1
+    }
+  },
+  "groups": {
+    "primary": {
+      "model_only_accuracy": 0.7333333333333333,
+      "model_only_correct": 11,
+      "runs": 15,
+      "system_accuracy": 0.9333333333333333,
+      "system_correct": 14
+    },
+    "seen": {
+      "model_only_accuracy": 0.0,
+      "model_only_correct": 0,
+      "runs": 12,
+      "system_accuracy": 0.25,
+      "system_correct": 3
+    },
+    "unseen": {
+      "model_only_accuracy": 0.5833333333333334,
+      "model_only_correct": 7,
+      "runs": 12,
+      "system_accuracy": 0.8333333333333334,
+      "system_correct": 10
+    }
+  },
+  "runs": 39,
+  "time_seconds": {
+    "calls": 47,
+    "max": 14.115948599996045,
+    "mean": 10.110711757435483,
+    "min": 7.969781099935062
+  }
+}
