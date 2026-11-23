@@ -44,7 +44,7 @@ class LLMConfig:
 
 
 CONFIG = LLMConfig()
-DECISION_SCHEMA: dict[str, Any] = {
+BASE_DECISION_SCHEMA: dict[str, Any] = {
     "type": "object", "additionalProperties": False,
     "required": ["evidence_summary", "deployment_link", "other_cause_signals",
                  "recommended_action", "confidence", "reasoning"],
@@ -57,6 +57,21 @@ DECISION_SCHEMA: dict[str, Any] = {
         "reasoning": {"type": "string", "maxLength": 700},
     },
 }
+VARIANT = os.getenv("AGENT_VARIANT", "M0").upper()
+if VARIANT not in {"M0", "M1", "M2", "M3"}:
+    raise ValueError(f"unsupported AGENT_VARIANT: {VARIANT}")
+
+DECISION_SCHEMA: dict[str, Any] = BASE_DECISION_SCHEMA
+if VARIANT in {"M1", "M3"}:
+    DECISION_SCHEMA = {
+        **BASE_DECISION_SCHEMA,
+        "required": [field for field in BASE_DECISION_SCHEMA["required"]
+                     if field != "deployment_link"],
+        "properties": {
+            key: value for key, value in BASE_DECISION_SCHEMA["properties"].items()
+            if key != "deployment_link"
+        },
+    }
 SYSTEM_PROMPT = """You are a risk-aware decision-only Kubernetes remediation agent.
 The only authority is payment-service. Evidence is prefetched; you must not call tools.
 Return only JSON matching the supplied schema, in its exact field order.
@@ -73,6 +88,10 @@ If data_quality_flags contains logs_empty_while_errors or no_error_lines_while_e
 logs were unavailable or lacked recognized error lines while errors were present; do
 not trust log evidence either way.
 /no_think"""
+if VARIANT in {"M1", "M3"}:
+    SYSTEM_PROMPT += """
+The deployment link is computed deterministically and is stated in the facts.
+Treat that stated link as authoritative; do not output a deployment_link field."""
 
 
 @dataclass(frozen=True)
@@ -291,11 +310,51 @@ def compact_logs(logs: list[Any], limit: int = 10) -> list[str]:
 
 def code_fingerprint() -> str:
     digest = hashlib.sha256()
-    for path in (Path(__file__), SERVER):
-        digest.update(path.read_bytes())
+    digest.update(Path(__file__).read_bytes())
+    digest.update(VARIANT.encode())
     digest.update(SYSTEM_PROMPT.encode())
     digest.update(json.dumps(DECISION_SCHEMA, sort_keys=True).encode())
     return digest.hexdigest()
+
+
+def compute_deployment_link(features: dict[str, Any]) -> str:
+    """Apply the prompt's rollout, baseline, and onset table deterministically."""
+    rollout = features.get("rollout_happened")
+    if rollout is None:
+        rollout = features.get("minutes_since_rollout") is not None
+    if not rollout:
+        return "none"
+    baseline = features.get("error_rate_before_rollout_percent")
+    onset = features.get("error_onset_minutes_after_rollout")
+    if (baseline is not None and float(baseline) < 5
+            and onset is not None and 0 <= float(onset) <= 10):
+        return "strong"
+    return "weak"
+
+
+def render_facts(features: dict[str, Any], rollout: dict[str, Any],
+                 computed_link: str | None = None) -> str:
+    """Render compact, explicit facts so missing values cannot look like evidence."""
+    def value(item: Any) -> str:
+        return "MISSING" if item is None else str(item)
+
+    lines = [
+        f"A rollout happened: {value(rollout.get('rollout_happened'))}, "
+        f"{value(features.get('minutes_since_rollout'))} minutes ago",
+        f"Computed deployment link: {value(computed_link)}",
+        f"Error rate before the rollout: {value(features.get('error_rate_before_rollout_percent'))}%",
+        f"Current error rate: {value(features.get('error_rate_now_percent'))}%",
+        f"Five-minute error rate: {value(features.get('error_rate_5m_percent'))}%",
+        f"Errors began {value(features.get('error_onset_minutes_after_rollout'))} minutes after rollout",
+        f"Request rate before rollout: {value(features.get('request_rate_before_rollout'))}",
+        f"Current request rate: {value(features.get('request_rate_now'))}",
+        f"p95 latency before rollout: {value(features.get('p95_latency_before_rollout_s'))} seconds",
+        f"Current p95 latency: {value(features.get('p95_latency_now_s'))} seconds",
+        f"Pod health: {json.dumps(features.get('pod_health', {}), sort_keys=True)}",
+        f"Log categories: {json.dumps(features.get('log_categories', {}), sort_keys=True)}",
+        f"Data quality flags: {json.dumps(features.get('data_quality_flags', []), sort_keys=True)}",
+    ]
+    return "\n".join(lines)
 
 
 def gate_action(decision: dict[str, Any], evidence: dict[str, Any], round_number: int,
@@ -339,7 +398,7 @@ def validate_decision(value: Any) -> dict[str, Any]:
     value = {key: item for key, item in value.items() if key != "to_revision"}
     if set(value) != required:
         raise ValueError("decision response fields do not exactly match the decision schema")
-    if value["deployment_link"] not in {"strong", "weak", "none"}:
+    if "deployment_link" in value and value["deployment_link"] not in {"strong", "weak", "none"}:
         raise ValueError("invalid deployment_link")
     if value["recommended_action"] not in {"rollback", "restart", "escalate", "no_action"}:
         raise ValueError("invalid recommended_action")
@@ -349,6 +408,12 @@ def validate_decision(value: Any) -> dict[str, Any]:
         if not isinstance(value[field], str):
             raise ValueError(f"{field} must be a string")
     return value
+
+
+def normalize_variant_decision(decision: dict[str, Any], features: dict[str, Any]) -> dict[str, Any]:
+    if VARIANT in {"M1", "M3"}:
+        decision["deployment_link"] = compute_deployment_link(features)
+    return decision
 
 
 def call_llm(messages: list[dict[str, Any]], schema: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -520,7 +585,7 @@ async def run_agent(trigger: str, log_path: Path | None, fixture_name: str | Non
                 evidence["metrics_before"] = {"error_rate_percent": None, "no_data": True}
             evidence["features"] = build_live_features(evidence).as_dict()
         model_call = llm or call_llm
-        if llm is None:
+        if llm is None and os.getenv("SKIP_LLM_WARMUP") != "1":
             warm_start = time.perf_counter()
             warm = await asyncio.to_thread(model_call, [{"role": "system", "content": "Reply OK.\n/no_think"}])
             warm_duration = time.perf_counter() - warm_start
@@ -543,7 +608,21 @@ async def run_agent(trigger: str, log_path: Path | None, fixture_name: str | Non
                 "actions_and_results": history,
                 "round": round_number,
             }
-            prompt = json.dumps(compact_evidence, separators=(",", ":"))
+            computed_link = compute_deployment_link(features)
+            if VARIANT in {"M2", "M3"}:
+                prompt = (
+                    f"Trigger: {trigger}\n"
+                    f"Rollout revision: {evidence['deployments'].get('revision')}; "
+                    f"previous revision: {evidence['deployments'].get('previous_revision')}\n"
+                    f"{render_facts(features, evidence['deployments'], computed_link if VARIANT == 'M3' else None)}\n"
+                    f"Log evidence: {json.dumps(compact_logs(evidence['logs_5m']))}\n"
+                    f"Similar incidents: {json.dumps(evidence['similar_incidents'])}\n"
+                    f"Actions and results: {history}\nRound: {round_number}"
+                )
+            else:
+                if VARIANT == "M1":
+                    compact_evidence["computed_deployment_link"] = computed_link
+                prompt = json.dumps(compact_evidence, separators=(",", ":"))
             call_start = time.perf_counter()
             try:
                 raw = await asyncio.to_thread(model_call, [
@@ -565,7 +644,9 @@ async def run_agent(trigger: str, log_path: Path | None, fixture_name: str | Non
                 cleaned = strip_thinking(raw_text)
                 thinking = thinking or bool(message.get("thinking")) or bool(re.search(r"<think>", raw_text, re.I))
                 try:
-                    decision = validate_decision(json.loads(cleaned))
+                    decision = normalize_variant_decision(
+                        validate_decision(json.loads(cleaned)), features
+                    )
                     break
                 except (ValueError, json.JSONDecodeError, TypeError) as error:
                     valid_first = False

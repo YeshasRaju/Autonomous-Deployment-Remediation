@@ -9,7 +9,8 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from agent.agent import (McpBackend, ScriptedLLM, build_features, build_live_features,
-                         categorize_logs, compact_logs, gate_action, run_agent)
+                         categorize_logs, compact_logs, compute_deployment_link,
+                         gate_action, render_facts, run_agent)
 
 
 def decision(action="rollback", confidence=0.9, link="strong"):
@@ -58,6 +59,24 @@ def test_rollback_verifies_with_one_action():
     result = run([decision()], fixture([{"error_rate_percent": 0, "p95_latency_seconds": 0.2, "no_data": False}]))
     assert result["outcome"] == "AUTONOMOUS_ACTION_TAKEN"
     assert len(result["action_log"]) == 1
+
+
+def test_deployment_link_uses_rollout_baseline_and_onset():
+    features = fixture()["features"]
+    assert compute_deployment_link(features) == "strong"
+    features["error_rate_before_rollout_percent"] = None
+    assert compute_deployment_link(features) == "weak"
+    features["minutes_since_rollout"] = None
+    assert compute_deployment_link(features) == "none"
+
+
+def test_render_facts_marks_missing_values():
+    facts = render_facts(
+        {"minutes_since_rollout": None, "error_rate_now_percent": 20},
+        {"rollout_happened": False},
+    )
+    assert "A rollout happened: False, MISSING minutes ago" in facts
+    assert "Error rate before the rollout: MISSING%" in facts
 
 
 def test_failed_rollback_then_restart_verifies():

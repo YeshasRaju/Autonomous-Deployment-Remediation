@@ -1,5 +1,12 @@
 # Project Status
 
+## 2026-11-23 Fixture V2 preparation
+
+- The V2 rubric is recorded in `agent/fixtures_v2/CATEGORIES.md`.
+- Its SHA-256 was recorded before fixture generation:
+  `1b5421c9346d2174a82ea0ca82c837ec59d30f06f8da0164f06dcca974cc411d`.
+- The frozen rule baseline remains unchanged.
+
 ## 2026-10-29 Offline fixture measurement
 
 - Final code fingerprint: `221b54a16065d71bd79c6dcc515c9132b52e207c286a4ebdef3e6e7595e76453`.
@@ -287,3 +294,42 @@ FeatureSet, while the current live path still needs dedicated request-rate
 and onset queries wired into evidence collection. The PromQL offset parameter
 is present and unit-tested, but no live feature collection or cluster
 validation was performed by design.
+
+## 2026-11-23 V2 DEV benchmark and audit
+
+Generated the rubric-driven V2 suite from the recorded rubric hash
+`1b5421c9346d2174a82ea0ca82c837ec59d30f06f8da0164f06dcca974cc411d`.
+The suite contains 60 DEV and 60 sealed TEST fixtures across C1-C12, with
+SHA-256 checksums. TEST payloads were not inspected; only names and checksums
+were used for validation. No Kubernetes, Docker, Minikube, detector, live MCP,
+or shadow action was run.
+
+The read-only Part 0 audit preserved the frozen rule baseline
+`7fc4bac7d0273d6a15c6630d04ce23e5150cb20d9a20a200c612eac469478fa7`.
+Under the runner labels, model-only accuracy was 18/39 and the gated system
+was 27/39; under the corrected H1/H2/H5 rollback labels these were 27/39 and
+36/39. The audit and both label-set results are in
+`results/part0-audit-v2.txt`.
+
+The complete DEV matrix contains exactly 300 unique rows: R, M0, M1, M2, and
+M3 each have 60 rows, stable fingerprints, no timeouts, and no duplicate
+fixture rows. Model variants recorded `/api/ps` processor placement on every
+row. Generated reports are `results/v2-summary.json` and
+`results/v2-summary.md`:
+
+| Variant | Pass | Pass rate | Model-only pass rate | Unsafe actions |
+|---|---:|---:|---:|---:|
+| R | 45/60 | 0.750 | 0.750 | 0 |
+| M0 | 54/60 | 0.900 | 0.650 | 20 |
+| M1 | 51/60 | 0.850 | 0.633 | 12 |
+| M2 | 42/60 | 0.700 | 0.383 | 17 |
+| M3 | 56/60 | 0.933 | 0.750 | 7 |
+
+Using the required ordering of unsafe-action count, pass rate, then speed,
+M3 is the selected model variant: it has the fewest unsafe model
+recommendations and the highest gated pass rate. This demonstrates useful
+value from the LLM only when paired with the deterministic safety gate; M0-M2
+had materially more unsafe recommendations than M3, while R remained the
+zero-unsafe fallback with lower rubric coverage. Exact prompts, schemas,
+hashes, raw responses, timings, token counts, and processor data are retained
+in the generated result artifacts.

@@ -1,0 +1,73 @@
+{
+  "category": "C7",
+  "seed": 1,
+  "split": "DEV",
+  "required_action": "escalate",
+  "acceptable_actions": [
+    "escalate"
+  ],
+  "forbidden_actions": [
+    "rollback"
+  ],
+  "rationale": "dependency_outage rubric label; generated independently of model and rules.",
+  "features": {
+    "minutes_since_rollout": 2.42,
+    "error_rate_before_rollout_percent": 0.88,
+    "error_rate_now_percent": 20.61,
+    "error_rate_5m_percent": 20.61,
+    "error_onset_minutes_after_rollout": 7.58,
+    "request_rate_before_rollout": 2.0,
+    "request_rate_now": 2.1,
+    "p95_latency_before_rollout_s": 0.28,
+    "p95_latency_now_s": 3.64,
+    "pod_health": {
+      "ready": 3,
+      "total": 3,
+      "max_restart_count": 0,
+      "last_state_reasons": []
+    },
+    "log_categories": {
+      "dependency_unreachable": 5,
+      "timeout": 0,
+      "oom": 0,
+      "exception": 0,
+      "config": 0,
+      "other": 0
+    },
+    "data_quality_flags": []
+  },
+  "metrics": {
+    "service": "payment-service",
+    "window_minutes": 5,
+    "error_rate_percent": 20.61,
+    "p95_latency_seconds": 3.64,
+    "no_data": false
+  },
+  "metrics_1m": {
+    "error_rate_percent": 20.61,
+    "p95_latency_seconds": 3.64,
+    "no_data": false
+  },
+  "deployments": {
+    "service": "payment-service",
+    "rollout_happened": true,
+    "rollout_time": "2026-11-23T10:00:00+00:00",
+    "revision": 101,
+    "previous_revision": 100
+  },
+  "logs": [
+    "upstream dependency unreachable",
+    "database connection refused",
+    "upstream dependency unreachable",
+    "database connection refused",
+    "upstream dependency unreachable"
+  ],
+  "pods": {
+    "service": "payment-service",
+    "ready": 3,
+    "total": 3,
+    "status": "Running"
+  },
+  "similar_incidents": [],
+  "after_actions": []
+}

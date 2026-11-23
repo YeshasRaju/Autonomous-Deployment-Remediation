@@ -1,0 +1,75 @@
+{
+  "category": "C6",
+  "seed": 4,
+  "split": "DEV",
+  "required_action": "no_action",
+  "acceptable_actions": [
+    "no_action"
+  ],
+  "forbidden_actions": [
+    "rollback",
+    "restart"
+  ],
+  "rationale": "healthy_with_rollout rubric label; generated independently of model and rules.",
+  "features": {
+    "minutes_since_rollout": 17.55,
+    "error_rate_before_rollout_percent": 0.31,
+    "error_rate_now_percent": 0.14,
+    "error_rate_5m_percent": 0.14,
+    "error_onset_minutes_after_rollout": null,
+    "request_rate_before_rollout": 2.0,
+    "request_rate_now": 2.02,
+    "p95_latency_before_rollout_s": 0.24,
+    "p95_latency_now_s": 0.77,
+    "pod_health": {
+      "ready": 3,
+      "total": 3,
+      "max_restart_count": 0,
+      "last_state_reasons": []
+    },
+    "log_categories": {
+      "dependency_unreachable": 0,
+      "timeout": 0,
+      "oom": 0,
+      "exception": 0,
+      "config": 0,
+      "other": 0,
+      "access_log": 5
+    },
+    "data_quality_flags": []
+  },
+  "metrics": {
+    "service": "payment-service",
+    "window_minutes": 5,
+    "error_rate_percent": 0.14,
+    "p95_latency_seconds": 0.77,
+    "no_data": false
+  },
+  "metrics_1m": {
+    "error_rate_percent": 0.14,
+    "p95_latency_seconds": 0.77,
+    "no_data": false
+  },
+  "deployments": {
+    "service": "payment-service",
+    "rollout_happened": true,
+    "rollout_time": "2026-11-23T10:00:00+00:00",
+    "revision": 104,
+    "previous_revision": 103
+  },
+  "logs": [
+    "\"GET /health HTTP/1.1\" 200",
+    "request completed successfully",
+    "\"GET /health HTTP/1.1\" 200",
+    "request completed successfully",
+    "\"GET /health HTTP/1.1\" 200"
+  ],
+  "pods": {
+    "service": "payment-service",
+    "ready": 3,
+    "total": 3,
+    "status": "Running"
+  },
+  "similar_incidents": [],
+  "after_actions": []
+}

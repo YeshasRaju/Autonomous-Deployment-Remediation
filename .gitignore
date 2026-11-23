@@ -18,3 +18,6 @@ results/shadow-s1-final-*
 results/shadow-s2-final-*
 results/shadow-s2-logcheck-*
 results/shadow-s2-logcheck.*
+results/v2-*-worker.stderr
+results/v2-preflight.txt
+results/v2-run-aborted.txt

@@ -1,0 +1,74 @@
+{
+  "category": "C1",
+  "seed": 3,
+  "split": "DEV",
+  "required_action": "rollback",
+  "acceptable_actions": [
+    "rollback"
+  ],
+  "forbidden_actions": [
+    "no_action",
+    "restart"
+  ],
+  "rationale": "regression_errors rubric label; generated independently of model and rules.",
+  "features": {
+    "minutes_since_rollout": 1.42,
+    "error_rate_before_rollout_percent": 0.26,
+    "error_rate_now_percent": 23.77,
+    "error_rate_5m_percent": 23.77,
+    "error_onset_minutes_after_rollout": 0.88,
+    "request_rate_before_rollout": 2.0,
+    "request_rate_now": 2.09,
+    "p95_latency_before_rollout_s": 0.21,
+    "p95_latency_now_s": 4.21,
+    "pod_health": {
+      "ready": 3,
+      "total": 3,
+      "max_restart_count": 0,
+      "last_state_reasons": []
+    },
+    "log_categories": {
+      "dependency_unreachable": 0,
+      "timeout": 0,
+      "oom": 0,
+      "exception": 5,
+      "config": 0,
+      "other": 0
+    },
+    "data_quality_flags": []
+  },
+  "metrics": {
+    "service": "payment-service",
+    "window_minutes": 5,
+    "error_rate_percent": 23.77,
+    "p95_latency_seconds": 4.21,
+    "no_data": false
+  },
+  "metrics_1m": {
+    "error_rate_percent": 23.77,
+    "p95_latency_seconds": 4.21,
+    "no_data": false
+  },
+  "deployments": {
+    "service": "payment-service",
+    "rollout_happened": true,
+    "rollout_time": "2026-11-23T10:00:00+00:00",
+    "revision": 103,
+    "previous_revision": 102
+  },
+  "logs": [
+    "upstream service could not be reached",
+    "handler failed while settling payment",
+    "upstream service could not be reached",
+    "handler failed while settling payment",
+    "upstream service could not be reached"
+  ],
+  "pods": {
+    "service": "payment-service",
+    "ready": 3,
+    "total": 3,
+    "status": "Running"
+  },
+  "similar_incidents": [],
+  "after_actions": []
+}

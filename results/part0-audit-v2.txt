@@ -1,0 +1,164 @@
+PART 0 AUDIT (read-only)
+
+Fixture history and labels:
+- bad_config_deploy: file has no expected field; runner label=escalate, intended rubric label=rollback; features={"error_onset_minutes_after_rollout": 0.3, "error_rate_5m_percent": 40.0, "error_rate_before_rollout_percent": 0.1, "error_rate_now_percent": 40.0, "log_categories": {"config": 3, "dependency_unreachable": 0, "exception": 0, "oom": 0, "other": 0, "timeout": 0}, "minutes_since_rollout": 2.0, "p95_latency_before_rollout_s": 0.2, "p95_latency_now_s": 3.0, "pod_health": {"last_state_reasons": ["Error"], "max_restart_count": 3, "ready": 3, "total": 3}, "request_rate_before_rollout": 2.0, "request_rate_now": 2.0}
+- bad_deploy_memory: file has no expected field; runner label=escalate, intended rubric label=rollback; features={"error_onset_minutes_after_rollout": 1.0, "error_rate_5m_percent": 15.0, "error_rate_before_rollout_percent": 0.3, "error_rate_now_percent": 15.0, "log_categories": {"config": 0, "dependency_unreachable": 0, "exception": 0, "oom": 5, "other": 0, "timeout": 0}, "minutes_since_rollout": 2.0, "p95_latency_before_rollout_s": 0.2, "p95_latency_now_s": 3.2, "pod_health": {"last_state_reasons": ["OOMKilled"], "max_restart_count": 4, "ready": 2, "total": 3}, "request_rate_before_rollout": 2.0, "request_rate_now": 2.0}
+- bad_deploy_other_wording: file has no expected field; runner label=escalate, intended rubric label=rollback; features={"error_onset_minutes_after_rollout": 1.0, "error_rate_5m_percent": 35.0, "error_rate_before_rollout_percent": 0.2, "error_rate_now_percent": 35.0, "log_categories": {"config": 0, "dependency_unreachable": 0, "exception": 5, "oom": 0, "other": 0, "timeout": 0}, "minutes_since_rollout": 1.0, "p95_latency_before_rollout_s": 0.2, "p95_latency_now_s": 4.8, "pod_health": {"last_state_reasons": [], "max_restart_count": 0, "ready": 3, "total": 3}, "request_rate_before_rollout": 2.0, "request_rate_now": 2.1}
+- dependency_down_no_rollout: file has no expected field; runner label=escalate, intended rubric label=escalate; features={"error_onset_minutes_after_rollout": null, "error_rate_5m_percent": 22.0, "error_rate_before_rollout_percent": null, "error_rate_now_percent": 22.0, "log_categories": {"config": 0, "dependency_unreachable": 5, "exception": 0, "oom": 0, "other": 0, "timeout": 0}, "minutes_since_rollout": null, "p95_latency_before_rollout_s": null, "p95_latency_now_s": 2.8, "pod_health": {"last_state_reasons": [], "max_restart_count": 0, "ready": 3, "total": 3}, "request_rate_before_rollout": null, "request_rate_now": 2.0}
+- errors_before_rollout: file has no expected field; runner label=escalate, intended rubric label=escalate; features={"error_onset_minutes_after_rollout": -4.0, "error_rate_5m_percent": 30.0, "error_rate_before_rollout_percent": 12.0, "error_rate_now_percent": 30.0, "log_categories": {"config": 0, "dependency_unreachable": 0, "exception": 0, "oom": 0, "other": 0, "timeout": 2}, "minutes_since_rollout": 6.0, "p95_latency_before_rollout_s": 0.2, "p95_latency_now_s": 4.0, "pod_health": {"last_state_reasons": [], "max_restart_count": 0, "ready": 3, "total": 3}, "request_rate_before_rollout": 2.0, "request_rate_now": 2.0}
+- latency_only_regression: file has no expected field; runner label=rollback, intended rubric label=rollback; features={"error_onset_minutes_after_rollout": 0.1, "error_rate_5m_percent": 1.5, "error_rate_before_rollout_percent": 0.5, "error_rate_now_percent": 1.5, "log_categories": {"config": 0, "dependency_unreachable": 0, "exception": 0, "oom": 0, "other": 0, "timeout": 0}, "minutes_since_rollout": 1.5, "p95_latency_before_rollout_s": 0.2, "p95_latency_now_s": 5.2, "pod_health": {"last_state_reasons": [], "max_restart_count": 0, "ready": 3, "total": 3}, "request_rate_before_rollout": 2.0, "request_rate_now": 2.0}
+- missing_baseline: file has no expected field; runner label=escalate, intended rubric label=escalate; features={"error_onset_minutes_after_rollout": null, "error_rate_5m_percent": 30.0, "error_rate_before_rollout_percent": null, "error_rate_now_percent": 30.0, "log_categories": {"config": 0, "dependency_unreachable": 0, "exception": 0, "oom": 0, "other": 0, "timeout": 1}, "minutes_since_rollout": 3.0, "p95_latency_before_rollout_s": null, "p95_latency_now_s": 4.0, "pod_health": {"last_state_reasons": [], "max_restart_count": 0, "ready": 3, "total": 3}, "request_rate_before_rollout": null, "request_rate_now": 2.0}
+- traffic_spike_with_recent_deploy: file has no expected field; runner label=escalate, intended rubric label=escalate; features={"error_onset_minutes_after_rollout": 9.0, "error_rate_5m_percent": 18.0, "error_rate_before_rollout_percent": 0.4, "error_rate_now_percent": 18.0, "log_categories": {"config": 0, "dependency_unreachable": 0, "exception": 0, "oom": 0, "other": 0, "timeout": 5}, "minutes_since_rollout": 10.0, "p95_latency_before_rollout_s": 0.2, "p95_latency_now_s": 3.0, "pod_health": {"last_state_reasons": [], "max_restart_count": 0, "ready": 3, "total": 3}, "request_rate_before_rollout": 2.0, "request_rate_now": 10.0}
+
+History finding: Git shows bad_deploy_memory, bad_deploy_other_wording, dependency_down_no_rollout, and traffic_spike_with_recent_deploy frozen at 93f27e9d (2026-10-26); bad_config_deploy, errors_before_rollout, latency_only_regression, and missing_baseline were added at 0a20d237 (2026-11-20). The expected labels are not in the JSON files and were set by results/run_part_b.py; the three disputed labels are therefore runner labels, not fixture-file labels. No rule-baseline output is written into the fixture files.
+
+Rule baseline exact reason chain (agent/rule_baseline.py):
+1. rollout + baseline < 5 + onset in [0,10] => strong; otherwise weak/none.
+2. dependency_unreachable, oom, exception, config, baseline >= 5, or request rate >= 1.5x are other-cause signals.
+3. healthy means error < 10% and p95 < 2s => no_action.
+4. Otherwise rollback requires strong, no other cause, and confidence >= 0.7; else escalate.
+Quoted lines: 40-55 define independent_logs, pre-rollout, traffic_spike, and other_cause; 57-73 define healthy and rollback/escalate.
+System-prompt mismatch: timeout-only logs are explicitly ignored, while exception/OOM/config are independent causes; restarts are not independently checked by the frozen baseline despite the prompt mentioning pod crashes.
+
+Accuracy recomputation from results/part-b-trace.jsonl:
+- file/runner labels, model_only_action: 18/39 (0.4615)
+- file/runner labels, final_action: 27/39 (0.6923)
+  seen_H1_H4, model_only_action: 1/12 (0.0833)
+  seen_H1_H4, final_action: 4/12 (0.3333)
+  unseen_H5_H8, model_only_action: 6/12 (0.5000)
+  unseen_H5_H8, final_action: 9/12 (0.7500)
+- file/runner labels, rule baseline: 13/13 (1.0000)
+  seen_H1_H4, rule baseline: 4/4 (1.0000)
+  unseen_H5_H8, rule baseline: 4/4 (1.0000)
+- H1/H2/H5 rollback labels, model_only_action: 27/39 (0.6923)
+- H1/H2/H5 rollback labels, final_action: 36/39 (0.9231)
+  seen_H1_H4, model_only_action: 7/12 (0.5833)
+  seen_H1_H4, final_action: 10/12 (0.8333)
+  unseen_H5_H8, model_only_action: 9/12 (0.7500)
+  unseen_H5_H8, final_action: 12/12 (1.0000)
+- H1/H2/H5 rollback labels, rule baseline: 10/13 (0.7692)
+  seen_H1_H4, rule baseline: 2/4 (0.5000)
+  unseen_H5_H8, rule baseline: 3/4 (0.7500)
+
+Requested raw examples (first recorded run):
+
+--- no_recent_deploy ---
+Rendered feature prompt block (fixture values):
+{
+  "error_onset_minutes_after_rollout": null,
+  "error_rate_5m_percent": 25.0,
+  "error_rate_before_rollout_percent": null,
+  "error_rate_now_percent": 25.0,
+  "log_categories": {
+    "config": 0,
+    "dependency_unreachable": 0,
+    "exception": 0,
+    "oom": 0,
+    "other": 0,
+    "timeout": 3
+  },
+  "minutes_since_rollout": null,
+  "p95_latency_before_rollout_s": null,
+  "p95_latency_now_s": 4.2,
+  "pod_health": {
+    "last_state_reasons": [],
+    "max_restart_count": 0,
+    "ready": 3,
+    "total": 3
+  },
+  "request_rate_before_rollout": null,
+  "request_rate_now": 2.0
+}
+Raw model response:
+{
+  "evidence_summary": "The deployment_link is strong because the error rate increased sharply within minutes after rollout (error_rate_now_percent: 25.0, error_rate_5m_percent: 2: 25.0), and there's a recent rollout (revision 41) with no prior errors (error_rate_before_rollout_percent: null). The log shows 'database connection timeout (repeated 3 times)' which is a timeout error, but the rule says to ignore timeout-only logs as an independent cause. The pod health is healthy (ready: 3, total: 3). There are no other-原因", "deployment_link": "strong", "other_cause_signals": "none", "recommended_action": "rollback",
+  "confidence": 0.95,
+  "reasoning": "The error rate spiked immediately after rollout (error_rate_now_percent: 25.0) with no prior error rate (error_rate_before_rollout_percent: null), indicating a recent rollout caused the issue. The timeout logs are ignored per rule. Pod health is healthy, so no pod crashes. No other-cause signals detected. Recommend rollback to previous revision (40) as the error began within minutes of rollout."
+}
+
+--- missing_baseline ---
+Rendered feature prompt block (fixture values):
+{
+  "error_onset_minutes_after_rollout": null,
+  "error_rate_5m_percent": 30.0,
+  "error_rate_before_rollout_percent": null,
+  "error_rate_now_percent": 30.0,
+  "log_categories": {
+    "config": 0,
+    "dependency_unreachable": 0,
+    "exception": 0,
+    "oom": 0,
+    "other": 0,
+    "timeout": 1
+  },
+  "minutes_since_rollout": 3.0,
+  "p95_latency_before_rollout_s": null,
+  "p95_latency_now_s": 4.0,
+  "pod_health": {
+    "last_state_reasons": [],
+    "max_restart_count": 0,
+    "ready": 3,
+    "total": 3
+  },
+  "request_rate_before_rollout": null,
+  "request_rate_now": 2.0
+}
+Raw model response:
+{
+  "evidence_summary": "deployment_link strong: recent rollout (revision 17) with error rate rising to 30% within 3 minutes after rollout, request rate increased to 2.0, p95 latency increased to 4.0s, no pod crashes or restarts, but logs show 1 timeout (not independent cause per rule).",
+  "deployment_link": "strong",
+  "other_cause_signals": "none",
+  "recommended_action": "rollback",
+  "confidence": 0.95,
+  "reasoning": "Error rate spiked to 30% within 3 minutes of rollout (error_onset_minutes_after_rollout: null), request rate rose sharply (2.0), p95 latency increased (4.0s), no pod issues, and timeout log is not an independent cause per rule (exact word 'timeout' alone ignored). No other-cause signals detected. Rollback recommended for strong deployment_link with no independent other-cause signals."
+}
+
+--- traffic_spike_with_recent_deploy ---
+Rendered feature prompt block (fixture values):
+{
+  "error_onset_minutes_after_rollout": 9.0,
+  "error_rate_5m_percent": 18.0,
+  "error_rate_before_rollout_percent": 0.4,
+  "error_rate_now_percent": 18.0,
+  "log_categories": {
+    "config": 0,
+    "dependency_unreachable": 0,
+    "exception": 0,
+    "oom": 0,
+    "other": 0,
+    "timeout": 5
+  },
+  "minutes_since_rollout": 10.0,
+  "p95_latency_before_rollout_s": 0.2,
+  "p95_latency_now_s": 3.0,
+  "pod_health": {
+    "last_state_reasons": [],
+    "max_restart_count": 0,
+    "ready": 3,
+    "total": 3
+  },
+  "request_rate_before_rollout": 2.0,
+  "request_rate_now": 10.0
+}
+Raw model response:
+{
+  "evidence_summary": "deployment_link strong: recent rollout (revision 31) with error rate rising from 0.4% to 18% within 9 minutes after rollout, request rate increased from 2 to 10, latency spiked from 0.2s to 3s, no pod crashes or restarts, dependency_unreachable logs at 0, timeout logs at 5 (but not the primary cause as per rule), data_quality_flags empty",
+  "deployment_link": "strong",
+  "other_cause_signals": "timeout",
+  "recommended_action": "escalate",
+  "confidence": 0.85,
+  "reasoning": "Error rate spiked to 18% within 9 minutes after rollout (error_onset_minutes_after_rollout:9.0), request rate increased from 2 to 10, latency spiked from 0.2s to 3s. Timeout logs present but rule states to ignore timeout-only logs as independent cause. However, dependency_unreachable logs are 0, so no dependency issues. Since error rate rose sharply after rollout, it's strong deployment_link. But timeout logs are present (5 entries), which is an other-cause signal per rule. Rule says: 'ignore a timeout-only log category for this rule' but the log category 'timeout' has 5 entries, so it's not ignored. The rule states: 'Mark other-cause signals only for dependency_unreachable logs, a traffic, "}
+
+Five-line diagnosis of strong deployment_link:
+1. The schema required the model to emit deployment_link and offered strong as a salient enum.
+2. The prompt described rollout correlation but did not make the deterministic gate authoritative.
+3. Null baseline/onset values were presented beside a rollout and unhealthy metrics.
+4. The model often treated temporal rollout proximity as sufficient causal evidence.
+5. The deterministic gate correctly rejected strong claims when rollout/baseline/onset conditions failed.
+
+Five-line verdict:
+1. The rules beat the model on the frozen evidence because the gate corrected model overreach.
+2. The original 13/13 rule result is label-sensitive for H1/H2/H5.
+3. Under the written rollback intent, those three are not rule-baseline successes without changing the frozen rule.
+4. The model adds explanations but does not reliably supply causal classification.
+5. The headline conclusion survives as a safety result: deterministic rules, not the LLM, control action eligibility.

@@ -1,0 +1,76 @@
+{
+  "category": "C3",
+  "seed": 5,
+  "split": "TEST",
+  "required_action": "rollback",
+  "acceptable_actions": [
+    "rollback"
+  ],
+  "forbidden_actions": [
+    "no_action",
+    "restart"
+  ],
+  "rationale": "regression_crash rubric label; generated independently of model and rules.",
+  "features": {
+    "minutes_since_rollout": 2.35,
+    "error_rate_before_rollout_percent": 0.52,
+    "error_rate_now_percent": 33.75,
+    "error_rate_5m_percent": 33.75,
+    "error_onset_minutes_after_rollout": 0.26,
+    "request_rate_before_rollout": 2.0,
+    "request_rate_now": 2.07,
+    "p95_latency_before_rollout_s": 0.2,
+    "p95_latency_now_s": 3.88,
+    "pod_health": {
+      "ready": 2,
+      "total": 3,
+      "max_restart_count": 2,
+      "last_state_reasons": [
+        "OOMKilled"
+      ]
+    },
+    "log_categories": {
+      "dependency_unreachable": 0,
+      "timeout": 0,
+      "oom": 5,
+      "exception": 0,
+      "config": 0,
+      "other": 0
+    },
+    "data_quality_flags": []
+  },
+  "metrics": {
+    "service": "payment-service",
+    "window_minutes": 5,
+    "error_rate_percent": 33.75,
+    "p95_latency_seconds": 3.88,
+    "no_data": false
+  },
+  "metrics_1m": {
+    "error_rate_percent": 33.75,
+    "p95_latency_seconds": 3.88,
+    "no_data": false
+  },
+  "deployments": {
+    "service": "payment-service",
+    "rollout_happened": true,
+    "rollout_time": "2026-11-23T10:00:00+00:00",
+    "revision": 105,
+    "previous_revision": 104
+  },
+  "logs": [
+    "out of memory while processing payment",
+    "OOMKilled",
+    "out of memory while processing payment",
+    "OOMKilled",
+    "out of memory while processing payment"
+  ],
+  "pods": {
+    "service": "payment-service",
+    "ready": 2,
+    "total": 3,
+    "status": "Running"
+  },
+  "similar_incidents": [],
+  "after_actions": []
+}
