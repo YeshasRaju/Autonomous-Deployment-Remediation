@@ -105,6 +105,27 @@ def test_low_confidence_is_overridden():
     assert not result["action_log"]
 
 
+def test_m3f_blocks_rollback_with_dependency_signal(monkeypatch):
+    import agent.agent as module
+
+    monkeypatch.setattr(module, "VARIANT", "M3F")
+    data = fixture()
+    data["features"]["log_categories"]["dependency_unreachable"] = 1
+    result = run([decision()], data)
+    assert result["gate_events"][0]["reason"] == "GATE OVERRIDE: dependency unreachable signal"
+    assert not result["action_log"]
+
+
+def test_m3f_preserves_rollback_for_non_dependency_logs(monkeypatch):
+    import agent.agent as module
+
+    monkeypatch.setattr(module, "VARIANT", "M3F")
+    data = fixture([{"error_rate_percent": 0, "p95_latency_seconds": 0.2, "no_data": False}])
+    data["features"]["log_categories"]["exception"] = 1
+    result = run([decision()], data)
+    assert result["outcome"] == "AUTONOMOUS_ACTION_TAKEN"
+
+
 def test_no_rollout_is_overridden():
     result = run([decision()], fixture(rollout=False))
     assert result["outcome"] == "ESCALATED_TO_HUMAN"

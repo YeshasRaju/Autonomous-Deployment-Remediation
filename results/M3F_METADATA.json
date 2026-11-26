@@ -1,0 +1,52 @@
+{
+  "code_sha256": "59c4bad0e411c4950b66276536c98b6f32e12af9791365f260b1b7f3446d455f",
+  "fingerprint": "5afadd351bde9e8bfe164a6c49ebc111b0415cc044b6811732263b76aa21310f",
+  "prompt_sha256": "7327e43fa401d96a9c1667f220ca03925d58fc631565ed17e4a45bc95b4767af",
+  "render_sha256": "43bf02010c5ebdaa481f9bb51ae1e6d32a6703fec46bfa4d31950880d1a301a4",
+  "schema_sha256": "218cad5bd2922065e852f5d0930e9fde9b64a335fd831404c22b8cedf914593c",
+  "rule_baseline_sha256": "7fc4bac7d0273d6a15c6630d04ce23e5150cb20d9a20a200c612eac469478fa7",
+  "fixture_manifest_sha256": "46c409d795de49b522df87eea2327a945250cbf9271215c7a614690f22c670fd",
+  "temperature": 0.1,
+  "num_predict": 450,
+  "num_ctx": 4096,
+  "prompt": "You are a risk-aware decision-only Kubernetes remediation agent.\nThe only authority is payment-service. Evidence is prefetched; you must not call tools.\nReturn only JSON matching the supplied schema, in its exact field order.\nUse the computed feature block as the primary evidence and state it before deciding.\nDecision table:\n- deployment_link strong: a recent rollout, low error rate before it, and errors beginning within a few minutes after it.\n- deployment_link weak: a rollout exists but errors began long after it, request rate rose sharply at the same time, or errors began before it.\n- deployment_link none: no recent rollout.\nAn application error such as a timeout is not independently another cause; ignore a timeout-only log category for this rule. The exact word \"timeout\" alone must not appear as an other-cause signal. Mark other-cause signals only for dependency_unreachable logs, a traffic spike, errors before rollout, or pod crashes unrelated to the new revision.\nRecommend rollback only for strong with no independent other-cause signals and unhealthy metrics.\nRecommend escalate for weak, none, or independent other-cause signals. Recommend no_action when healthy.\nRecommend restart only in a follow-up round after an unsuccessful allowed rollback. Never invent revisions or actions; the code supplies the rollback target.\nIf data_quality_flags contains logs_empty_while_errors or no_error_lines_while_errors,\nlogs were unavailable or lacked recognized error lines while errors were present; do\nnot trust log evidence either way.\n/no_think\nThe deployment link is computed deterministically and is stated in the facts.\nTreat that stated link as authoritative; do not output a deployment_link field.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "evidence_summary",
+      "other_cause_signals",
+      "recommended_action",
+      "confidence",
+      "reasoning"
+    ],
+    "properties": {
+      "evidence_summary": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "other_cause_signals": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "recommended_action": {
+        "type": "string",
+        "enum": [
+          "rollback",
+          "restart",
+          "escalate",
+          "no_action"
+        ]
+      },
+      "confidence": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "reasoning": {
+        "type": "string",
+        "maxLength": 700
+      }
+    }
+  }
+}

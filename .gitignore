@@ -21,3 +21,14 @@ results/shadow-s2-logcheck.*
 results/v2-*-worker.stderr
 results/v2-preflight.txt
 results/v2-run-aborted.txt
+
+results/v2f-dev-progress.jsonl
+results/v2f-dev-m3f-progress.jsonl
+results/v2f-test-progress.jsonl
+results/v2f-test-valid-*-progress.jsonl
+results/v2f-trace.jsonl
+results/v2f-test-trace.jsonl
+results/v2f-test-valid-R.jsonl
+results/v2f-test-valid-M0.jsonl
+results/v2f-test-valid-M3.jsonl
+results/v2f-test-valid-M3F.jsonl

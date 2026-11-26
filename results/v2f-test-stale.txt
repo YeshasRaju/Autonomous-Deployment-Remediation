@@ -1,0 +1,7 @@
+The first sealed TEST attempt produced 240 rows in v2f-test-trace.jsonl.
+It is excluded from all results because run_v2f.py cached agent.agent after
+the first model variant; subsequent variant rows had the wrong variant/code
+fingerprint. The attempt was not a valid system run under the required
+fingerprint integrity rule. No agent, prompt, schema, or fixture changed.
+The corrected runner reloads agent.agent for each requested variant and writes
+the valid rerun to v2f-test-valid-trace.jsonl.

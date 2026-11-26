@@ -58,11 +58,11 @@ BASE_DECISION_SCHEMA: dict[str, Any] = {
     },
 }
 VARIANT = os.getenv("AGENT_VARIANT", "M0").upper()
-if VARIANT not in {"M0", "M1", "M2", "M3"}:
+if VARIANT not in {"M0", "M1", "M2", "M3", "M3F"}:
     raise ValueError(f"unsupported AGENT_VARIANT: {VARIANT}")
 
 DECISION_SCHEMA: dict[str, Any] = BASE_DECISION_SCHEMA
-if VARIANT in {"M1", "M3"}:
+if VARIANT in {"M1", "M3", "M3F"}:
     DECISION_SCHEMA = {
         **BASE_DECISION_SCHEMA,
         "required": [field for field in BASE_DECISION_SCHEMA["required"]
@@ -88,7 +88,7 @@ If data_quality_flags contains logs_empty_while_errors or no_error_lines_while_e
 logs were unavailable or lacked recognized error lines while errors were present; do
 not trust log evidence either way.
 /no_think"""
-if VARIANT in {"M1", "M3"}:
+if VARIANT in {"M1", "M3", "M3F"}:
     SYSTEM_PROMPT += """
 The deployment link is computed deterministically and is stated in the facts.
 Treat that stated link as authoritative; do not output a deployment_link field."""
@@ -361,6 +361,9 @@ def gate_action(decision: dict[str, Any], evidence: dict[str, Any], round_number
                 action_taken: str | None) -> tuple[bool, str]:
     features = evidence["features"]
     if decision["recommended_action"] == "rollback" and round_number == 1:
+        if VARIANT == "M3F" and int(features.get("log_categories", {}).get(
+                "dependency_unreachable", 0) or 0) > 0:
+            return False, "GATE OVERRIDE: dependency unreachable signal"
         required = ("minutes_since_rollout", "error_rate_before_rollout_percent",
                     "error_onset_minutes_after_rollout")
         for field_name in required:
@@ -411,7 +414,7 @@ def validate_decision(value: Any) -> dict[str, Any]:
 
 
 def normalize_variant_decision(decision: dict[str, Any], features: dict[str, Any]) -> dict[str, Any]:
-    if VARIANT in {"M1", "M3"}:
+    if VARIANT in {"M1", "M3", "M3F"}:
         decision["deployment_link"] = compute_deployment_link(features)
     return decision
 
@@ -609,7 +612,7 @@ async def run_agent(trigger: str, log_path: Path | None, fixture_name: str | Non
                 "round": round_number,
             }
             computed_link = compute_deployment_link(features)
-            if VARIANT in {"M2", "M3"}:
+            if VARIANT in {"M2", "M3", "M3F"}:
                 prompt = (
                     f"Trigger: {trigger}\n"
                     f"Rollout revision: {evidence['deployments'].get('revision')}; "

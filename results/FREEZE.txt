@@ -1,0 +1,30 @@
+V2F FREEZE — 2026-11-23
+
+The M3F code, prompt, output schema, renderer, generation settings, and
+agent/fixtures_v2 checksum manifest are frozen before the sealed TEST run.
+No code, prompt, schema, or fixture may change until Part 4 completes.
+
+agent.py SHA-256:
+59c4bad0e411c4950b66276536c98b6f32e12af9791365f260b1b7f3446d455f
+M3F code fingerprint:
+5afadd351bde9e8bfe164a6c49ebc111b0415cc044b6811732263b76aa21310f
+M3F prompt SHA-256:
+7327e43fa401d96a9c1667f220ca03925d58fc631565ed17e4a45bc95b4767af
+M3F render_facts SHA-256:
+43bf02010c5ebdaa481f9bb51ae1e6d32a6703fec46bfa4d31950880d1a301a4
+M3F schema SHA-256:
+218cad5bd2922065e852f5d0930e9fde9b64a335fd831404c22b8cedf914593c
+rule_baseline.py SHA-256:
+7fc4bac7d0273d6a15c6630d04ce23e5150cb20d9a20a200c612eac469478fa7
+agent/fixtures_v2 CHECKSUMS.txt manifest SHA-256:
+46c409d795de49b522df87eea2327a945250cbf9271215c7a614690f22c670fd
+
+Generation settings:
+model=qwen3:4b
+temperature=0.1
+num_predict=450
+num_ctx=4096
+think=false
+
+Exact Part 4 command:
+$env:V2F_TRACE='results\v2f-test-trace.jsonl'; python results\run_v2f.py run --split TEST

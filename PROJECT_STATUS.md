@@ -1,5 +1,37 @@
 # Project Status
 
+## 2026-11-23 V2F sealed TEST complete
+
+- The valid sealed TEST trace contains exactly 60 rows each for R, M0, M3,
+  and M3F, with isolated fingerprints and no duplicate system/fixture pairs.
+  The first 240-row attempt was excluded because the runner cached the first
+  imported variant; the exact integrity issue is recorded in
+  `results/v2f-test-stale.txt`.
+- TEST pass rates from the generated summary were R 45/60, M0 53/60, M3
+  54/60, and M3F 56/60. M3F had zero system-level unsafe actions, six
+  model-only forbidden recommendations, and four missed required rollbacks.
+  The paired M3F-versus-R comparison was 13 M3F-only passes, 2 R-only passes,
+  43 both, 2 neither, exact two-sided McNemar p=0.00738525390625.
+- M3F DEV was 52/60; TEST was 56/60, a generated improvement of 4 fixtures
+  (0.067). This does not establish safety because the TEST trace still has
+  missed required rollbacks and the model-only forbidden recommendations.
+- Complete generated report: `results/V2_FINAL_REPORT.md`; TEST tables and
+  raw failure rows: `results/v2f-test-valid-summary.json`.
+- No live, shadow, detector, kubectl, minikube, Docker, or real remediation
+  action was run. M3F is not approved for real cluster actions.
+
+## 2026-11-23 V2F freeze before sealed TEST
+
+- M3F is the single DEV change round: the M3F-only policy gate rejects a
+  rollback when deterministic `dependency_unreachable` evidence is present.
+  M3 and the frozen rule baseline were not changed.
+- M3F DEV ran all 60 fixtures with the frozen qwen3:4b settings. It passed
+  52/60; the trace, generated summary, raw outputs, and fingerprints are in
+  `results/v2f-dev-m3f-trace.jsonl`, `results/v2f-dev-m3f-summary.json`, and
+  `results/M3F_METADATA.json`.
+- `results/FREEZE.txt` records the final fingerprints and the exact TEST
+  command. No code, prompt, schema, or V2 fixture may change before TEST.
+
 ## 2026-11-23 Fixture V2 preparation
 
 - The V2 rubric is recorded in `agent/fixtures_v2/CATEGORIES.md`.
