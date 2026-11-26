@@ -1,0 +1,42 @@
+# General-purpose log phrases; one category|phrase entry per line.
+dependency_unreachable|connection refused
+dependency_unreachable|econnrefused
+dependency_unreachable|connection reset
+dependency_unreachable|connection reset by peer
+dependency_unreachable|could not connect
+dependency_unreachable|unable to connect
+dependency_unreachable|no route to host
+dependency_unreachable|name or service not known
+dependency_unreachable|temporary failure in name resolution
+dependency_unreachable|unreachable
+dependency_unreachable|could not be reached
+dependency_unreachable|upstream connect error
+dependency_unreachable|upstream unavailable
+dependency_unreachable|network is unreachable
+dependency_unreachable|connection timed out
+oom|out of memory
+oom|oomkilled
+oom|memoryerror
+oom|java.lang.outofmemoryerror
+oom|cannot allocate memory
+oom|killed process
+exception|traceback
+exception|exception
+exception|panic:
+exception|nullpointerexception
+exception|segmentation fault
+exception|segfault
+exception|unhandled error
+exception|unhandled exception
+exception|handler failed
+exception|request processing failed
+config|missing configuration
+config|invalid configuration
+config|environment variable not set
+config|environment variable is not set
+config|keyerror
+config|invalid configuration value
+config|config error
+config|configuration error
+config|missing setting
+config|configuration setting is missing

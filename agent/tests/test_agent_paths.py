@@ -2,15 +2,18 @@ import asyncio
 import json
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from agent.agent import (McpBackend, ScriptedLLM, build_features, build_live_features,
-                         categorize_logs, compact_logs, compute_deployment_link,
-                         gate_action, render_facts, run_agent)
+from agent.agent import (BASELINE_ERROR_MAX_PERCENT, ONSET_STRONG_MAX_MIN,
+                         TRAFFIC_SPIKE_RATIO, McpBackend, ScriptedLLM, build_features,
+                         build_live_features, categorize_logs, compact_logs,
+                         compute_deployment_link, gate_action, render_facts, run_agent)
 
 
 def decision(action="rollback", confidence=0.9, link="strong"):
@@ -77,6 +80,194 @@ def test_render_facts_marks_missing_values():
     )
     assert "A rollout happened: False, MISSING minutes ago" in facts
     assert "Error rate before the rollout: MISSING%" in facts
+    assert "Computed deployment link: none" in facts
+
+
+@pytest.mark.parametrize("variant", ["M1", "M2", "M3", "M3F"])
+def test_rendered_link_matches_code_for_every_v2_fixture(monkeypatch, variant):
+    import agent.agent as module
+
+    monkeypatch.setattr(module, "VARIANT", variant)
+    fixture_dir = Path(__file__).resolve().parents[1] / "fixtures_v2"
+    fixtures = sorted(fixture_dir.glob("*.json"))
+    assert len(fixtures) == 120
+    for path in fixtures:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        features = build_features({
+            "metrics_1m": data["metrics_1m"],
+            "metrics_5m": data["metrics"],
+            "deployments": data["deployments"],
+            "pods": data["pods"],
+            "logs_5m": data["logs"],
+        }, data["features"]).as_dict()
+        link = compute_deployment_link(features)
+        facts = render_facts(features, data["deployments"], link)
+        link_line = next(line for line in facts.splitlines()
+                         if line.startswith("Computed deployment link:"))
+        if link is None:
+            assert link_line == "Computed deployment link: MISSING"
+        else:
+            assert link_line == f"Computed deployment link: {link}"
+            assert "Computed deployment link: MISSING" not in facts
+
+
+def test_rendered_link_is_missing_only_when_computation_returns_none(monkeypatch):
+    import agent.agent as module
+
+    features = {"minutes_since_rollout": 1.0}
+    monkeypatch.setattr(module, "compute_deployment_link", lambda _: None)
+    facts = render_facts(features, {"rollout_happened": True})
+    assert "Computed deployment link: MISSING" in facts
+
+
+@pytest.mark.parametrize("category,positive,negative", [
+    ("dependency_unreachable", "upstream connect error: ECONNREFUSED", "invalid config"),
+    ("timeout", "request timed out", "connection reset"),
+    ("oom", "java.lang.OutOfMemoryError", "NullPointerException"),
+    ("exception", "Traceback (most recent call last)", "OOMKilled"),
+    ("config", "environment variable not set", "connection refused"),
+])
+def test_categorizer_phrase_categories_have_positive_and_negative_examples(
+        category, positive, negative):
+    assert categorize_logs([positive])[category] == 1
+    assert categorize_logs([negative])[category] == 0
+
+
+@pytest.mark.parametrize("onset,expected", [
+    (ONSET_STRONG_MAX_MIN - 0.001, "strong"),
+    (ONSET_STRONG_MAX_MIN, "strong"),
+    (ONSET_STRONG_MAX_MIN + 0.001, "weak"),
+    (None, "weak"),
+])
+def test_onset_link_boundary(onset, expected):
+    features = {
+        "rollout_happened": True, "error_rate_before_rollout_percent": 1.0,
+        "error_onset_minutes_after_rollout": onset,
+        "request_rate_before_rollout": 1.0, "request_rate_now": 1.0,
+    }
+    assert compute_deployment_link(features) == expected
+
+
+@pytest.mark.parametrize("baseline,expected", [
+    (BASELINE_ERROR_MAX_PERCENT - 0.001, "strong"),
+    (BASELINE_ERROR_MAX_PERCENT, "weak"),
+    (BASELINE_ERROR_MAX_PERCENT + 0.001, "weak"),
+    (None, "weak"),
+])
+def test_baseline_link_boundary(baseline, expected):
+    assert compute_deployment_link({
+        "rollout_happened": True, "error_rate_before_rollout_percent": baseline,
+        "error_onset_minutes_after_rollout": 1.0,
+    }) == expected
+
+
+@pytest.mark.parametrize("ratio,expected", [
+    (TRAFFIC_SPIKE_RATIO - 0.001, "strong"),
+    (TRAFFIC_SPIKE_RATIO, "weak"),
+    (TRAFFIC_SPIKE_RATIO + 0.001, "weak"),
+    (None, "strong"),
+])
+def test_traffic_spike_link_boundary(ratio, expected):
+    features = {
+        "rollout_happened": True, "error_rate_before_rollout_percent": 1.0,
+        "error_onset_minutes_after_rollout": 1.0,
+        "request_rate_before_rollout": 1.0,
+        "request_rate_now": ratio,
+    }
+    assert compute_deployment_link(features) == expected
+
+
+@pytest.mark.parametrize("request_before,request_now", [
+    (None, 2.0),
+    (0.0, 2.0),
+    (None, None),
+])
+def test_traffic_spike_undefined_ratio_does_not_veto(request_before, request_now):
+    features = {
+        "rollout_happened": True, "error_rate_before_rollout_percent": 1.0,
+        "error_onset_minutes_after_rollout": 1.0,
+        "request_rate_before_rollout": request_before,
+        "request_rate_now": request_now,
+    }
+    assert compute_deployment_link(features) == "strong"
+    gate_features = {
+        **features,
+        "minutes_since_rollout": 1.0,
+    }
+    assert _gate_result(gate_features)[0]
+
+
+def _gate_result(features):
+    return gate_action(
+        decision(), {"features": features,
+                     "metrics_1m": {"error_rate_percent": 25, "p95_latency_seconds": 4},
+                     "deployments": {"rollout_happened": True}},
+        1, None,
+    )
+
+
+@pytest.mark.parametrize("onset,allowed", [
+    (ONSET_STRONG_MAX_MIN - 0.001, True),
+    (ONSET_STRONG_MAX_MIN, True),
+    (ONSET_STRONG_MAX_MIN + 0.001, False),
+    (None, False),
+])
+def test_onset_gate_boundary(onset, allowed):
+    features = {
+        "minutes_since_rollout": 1, "error_rate_before_rollout_percent": 1,
+        "error_onset_minutes_after_rollout": onset,
+        "request_rate_before_rollout": 1, "request_rate_now": 1,
+    }
+    assert _gate_result(features)[0] is allowed
+
+
+@pytest.mark.parametrize("baseline,allowed", [
+    (BASELINE_ERROR_MAX_PERCENT - 0.001, True),
+    (BASELINE_ERROR_MAX_PERCENT, False),
+    (BASELINE_ERROR_MAX_PERCENT + 0.001, False),
+    (None, False),
+])
+def test_baseline_gate_boundary(baseline, allowed):
+    features = {
+        "minutes_since_rollout": 1, "error_rate_before_rollout_percent": baseline,
+        "error_onset_minutes_after_rollout": 1,
+        "request_rate_before_rollout": 1, "request_rate_now": 1,
+    }
+    assert _gate_result(features)[0] is allowed
+    if baseline == BASELINE_ERROR_MAX_PERCENT:
+        assert "baseline error rate" in _gate_result(features)[1]
+
+
+@pytest.mark.parametrize("now_rate,allowed", [
+    (TRAFFIC_SPIKE_RATIO - 0.001, True),
+    (TRAFFIC_SPIKE_RATIO, False),
+    (TRAFFIC_SPIKE_RATIO + 0.001, False),
+    (None, True),
+])
+def test_traffic_spike_gate_boundary(now_rate, allowed):
+    features = {
+        "minutes_since_rollout": 1, "error_rate_before_rollout_percent": 1,
+        "error_onset_minutes_after_rollout": 1,
+        "request_rate_before_rollout": 1, "request_rate_now": now_rate,
+    }
+    assert _gate_result(features)[0] is allowed
+    if now_rate == TRAFFIC_SPIKE_RATIO:
+        assert "request rate rose sharply" in _gate_result(features)[1]
+
+
+def test_gate_names_all_simultaneous_deterministic_vetoes():
+    features = {
+        "minutes_since_rollout": 1.0,
+        "error_rate_before_rollout_percent": BASELINE_ERROR_MAX_PERCENT,
+        "error_onset_minutes_after_rollout": ONSET_STRONG_MAX_MIN + 1,
+        "request_rate_before_rollout": 1.0,
+        "request_rate_now": TRAFFIC_SPIKE_RATIO,
+    }
+    allowed, reason = _gate_result(features)
+    assert not allowed
+    assert "error onset more than" in reason
+    assert "baseline error rate" in reason
+    assert "request rate rose sharply" in reason
 
 
 def test_failed_rollback_then_restart_verifies():
@@ -110,6 +301,7 @@ def test_m3f_blocks_rollback_with_dependency_signal(monkeypatch):
 
     monkeypatch.setattr(module, "VARIANT", "M3F")
     data = fixture()
+    data["logs"] = ["database connection refused"]
     data["features"]["log_categories"]["dependency_unreachable"] = 1
     result = run([decision()], data)
     assert result["gate_events"][0]["reason"] == "GATE OVERRIDE: dependency unreachable signal"
@@ -388,7 +580,7 @@ def test_gate_requires_baseline_and_bounded_onset():
     assert "before rollout" in gate_action(decision_value, {"features": data["features"],
         "metrics_1m": data["metrics_1m"], "deployments": data["deployments"]}, 1, None)[1]
     data["features"]["error_onset_minutes_after_rollout"] = 11
-    assert "more than 10" in gate_action(decision_value, {"features": data["features"],
+    assert "more than 3" in gate_action(decision_value, {"features": data["features"],
         "metrics_1m": data["metrics_1m"], "deployments": data["deployments"]}, 1, None)[1]
 
 
@@ -408,3 +600,86 @@ def test_shadow_backend_never_calls_action_tool():
     }))
     assert result["shadow"] is True
     assert session.calls == []
+
+
+def test_fixture_and_mocked_mcp_paths_share_feature_pipeline(monkeypatch):
+    import agent.agent as module
+
+    now = datetime.now(timezone.utc)
+    rollout_time = (now - timedelta(minutes=1)).isoformat()
+    rollout_timestamp = (now - timedelta(minutes=60)).timestamp()
+    history = {
+        "error_rate_percent": [
+            {"timestamp": rollout_timestamp - 30, "value": 0.2},
+            {"timestamp": now.timestamp() - 30, "value": 25.0},
+        ],
+        "request_rate_per_second": [
+            {"timestamp": rollout_timestamp - 30, "value": 2.0},
+            {"timestamp": now.timestamp() - 30, "value": 2.2},
+        ],
+        "p95_latency_seconds": [
+            {"timestamp": rollout_timestamp - 30, "value": 0.2},
+            {"timestamp": now.timestamp() - 30, "value": 4.0},
+        ],
+    }
+    deployments = {"rollout_happened": True, "rollout_time": rollout_time,
+                   "revision": 8, "previous_revision": 7}
+    metrics_1m = {"error_rate_percent": 25.0, "p95_latency_seconds": 4.0,
+                  "no_data": False}
+    metrics_5m = {"error_rate_percent": 25.0, "p95_latency_seconds": 4.0}
+    metrics_before = {"error_rate_percent": 0.2}
+    logs = ["upstream connect error: ECONNREFUSED"]
+    pods = [{"ready": True, "recent_restart_count": 0,
+             "last_state_reasons": []}]
+    responses = {
+        "get_recent_deployments": deployments,
+        "get_service_metrics": metrics_1m,
+        "get_recent_logs": logs,
+        "get_pod_status": pods,
+        "get_similar_incidents": [],
+        "get_metric_history": history,
+    }
+
+    class Session:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return None
+
+        async def initialize(self):
+            return None
+
+        async def call_tool(self, name, arguments):
+            value = (metrics_5m if arguments.get("window_minutes") == 5 else
+                     metrics_before if "offset_minutes" in arguments else
+                     responses[name])
+            return SimpleNamespace(isError=False, content=[
+                SimpleNamespace(text=json.dumps(value))
+            ])
+
+    class Transport:
+        async def __aenter__(self):
+            return object(), object()
+
+        async def __aexit__(self, *_):
+            return None
+
+    monkeypatch.setattr(module, "VARIANT", "M0")
+    monkeypatch.setattr(module, "ClientSession", lambda *_: Session())
+    monkeypatch.setattr(module, "stdio_client", lambda *_: Transport())
+    live = asyncio.run(run_agent("test", None, llm=ScriptedLLM([decision("escalate")])))
+    live_features = live["evidence"]["features"]
+
+    fixture_data = {
+        "features": live_features,
+        "metrics": metrics_5m,
+        "metrics_1m": metrics_1m,
+        "deployments": deployments,
+        "logs": logs,
+        "pods": pods,
+        "similar_incidents": [],
+        "after_actions": [],
+    }
+    fixture_result = run([decision("escalate")], fixture_data)
+    assert fixture_result["evidence"]["features"] == live_features

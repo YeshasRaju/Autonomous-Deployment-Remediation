@@ -61,6 +61,15 @@ VARIANT = os.getenv("AGENT_VARIANT", "M0").upper()
 if VARIANT not in {"M0", "M1", "M2", "M3", "M3F"}:
     raise ValueError(f"unsupported AGENT_VARIANT: {VARIANT}")
 
+# The written decision table says "a few minutes" and "low" baseline error
+# rate. Audit results also showed that traffic spikes caused unsafe rollbacks.
+ONSET_STRONG_MAX_MIN = 3.0
+"""Largest onset delay that can support a strong deployment link."""
+TRAFFIC_SPIKE_RATIO = 2.0
+"""Request-rate ratio that makes the deployment link weak and vetoes rollback."""
+BASELINE_ERROR_MAX_PERCENT = 5.0
+"""Baseline error rate at or above which the deployment link is weak."""
+
 DECISION_SCHEMA: dict[str, Any] = BASE_DECISION_SCHEMA
 if VARIANT in {"M1", "M3", "M3F"}:
     DECISION_SCHEMA = {
@@ -113,7 +122,7 @@ class FeatureSet:
         return asdict(self)
 
 
-LOG_CATEGORY_KEYWORDS = {
+_BASE_LOG_CATEGORY_KEYWORDS = {
     "dependency_unreachable": ("connection refused", "no route to host", "unreachable",
                                "name resolution failure"),
     "timeout": ("timeout", "timed out"),
@@ -121,6 +130,23 @@ LOG_CATEGORY_KEYWORDS = {
     "exception": ("exception", "traceback", "panic"),
     "config": ("configuration", "config error", "invalid config"),
 }
+
+
+def _load_log_category_keywords() -> dict[str, tuple[str, ...]]:
+    phrases_path = Path(__file__).resolve().parents[1] / "results" / "categorizer_phrases.txt"
+    keywords = {name: list(phrases) for name, phrases in _BASE_LOG_CATEGORY_KEYWORDS.items()}
+    for line_number, raw_line in enumerate(phrases_path.read_text(encoding="utf-8").splitlines(), 1):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        category, separator, phrase = line.partition("|")
+        if not separator or category not in keywords or not phrase.strip():
+            raise ValueError(f"invalid categorizer phrase entry at {phrases_path}:{line_number}")
+        keywords[category].append(phrase.strip().lower())
+    return {name: tuple(dict.fromkeys(phrases)) for name, phrases in keywords.items()}
+
+
+LOG_CATEGORY_KEYWORDS = _load_log_category_keywords()
 
 
 ACCESS_LOG_PATTERN = re.compile(
@@ -163,41 +189,59 @@ def _minutes_since(rollout_time: str | None) -> float | None:
 
 
 def build_features(evidence: dict[str, Any], supplied: dict[str, Any] | None = None) -> FeatureSet:
-    if supplied:
-        values = dict(supplied)
-        flags = list(values.get("data_quality_flags", []))
-        metrics = evidence.get("metrics_1m", {})
-        logs = evidence.get("logs_5m", evidence.get("logs", []))
-        for flag in _log_quality_flags(metrics.get("error_rate_percent"), logs):
-            if flag not in flags:
-                flags.append(flag)
-        values["data_quality_flags"] = flags
-        return FeatureSet(**values)
-    metrics_1m = evidence["metrics_1m"]
-    metrics_5m = evidence["metrics_5m"]
-    deployments = evidence["deployments"]
-    pods = evidence["pods"]
+    """Build the canonical FeatureSet; supplied fixture categories and flags are ignored."""
+    metrics_1m = evidence.get("metrics_1m", {})
+    metrics_5m = evidence.get("metrics_5m", {})
+    deployments = evidence.get("deployments", {})
+    pods = evidence.get("pods", [])
     pod_items = pods if isinstance(pods, list) else [pods]
-    flags = []
-    flags.extend(_log_quality_flags(metrics_1m.get("error_rate_percent"), evidence.get("logs_5m", [])))
-    return FeatureSet(
-        minutes_since_rollout=_minutes_since(deployments.get("rollout_time")),
-        error_rate_before_rollout_percent=None,
-        error_rate_now_percent=metrics_1m.get("error_rate_percent"),
-        error_rate_5m_percent=metrics_5m.get("error_rate_percent"),
-        error_onset_minutes_after_rollout=None,
-        request_rate_before_rollout=None,
-        request_rate_now=None,
-        p95_latency_before_rollout_s=None,
-        p95_latency_now_s=metrics_1m.get("p95_latency_seconds"),
-        pod_health={
+    values: dict[str, Any] = {
+        "minutes_since_rollout": _minutes_since(deployments.get("rollout_time")),
+        "error_rate_before_rollout_percent": None,
+        "error_rate_now_percent": metrics_1m.get("error_rate_percent"),
+        "error_rate_5m_percent": metrics_5m.get(
+            "error_rate_percent", metrics_1m.get("error_rate_percent")
+        ),
+        "error_onset_minutes_after_rollout": None,
+        "request_rate_before_rollout": None,
+        "request_rate_now": None,
+        "p95_latency_before_rollout_s": None,
+        "p95_latency_now_s": metrics_1m.get("p95_latency_seconds"),
+        "pod_health": {
             "ready": sum(1 for pod in pod_items if pod.get("ready", False)),
             "total": len(pod_items),
             "max_restart_count": max((pod.get("restart_count", 0) for pod in pod_items), default=0),
             "last_state_reasons": [pod.get("last_state_reason") for pod in pod_items
                                    if pod.get("last_state_reason")],
         },
-        log_categories=categorize_logs(evidence["logs_5m"]),
+    }
+    if supplied:
+        values.update({key: value for key, value in supplied.items()
+                       if key in FeatureSet.__dataclass_fields__
+                       and key not in {"log_categories", "data_quality_flags"}})
+
+    flags: list[str] = []
+    minutes = values["minutes_since_rollout"]
+    if minutes is not None and minutes > 60:
+        flags.append("rollout_older_than_60_minutes")
+    history = evidence.get("metric_history", {})
+    rollout_time = deployments.get("rollout_time")
+    if rollout_time and history:
+        rollout_timestamp = datetime.fromisoformat(
+            rollout_time.replace("Z", "+00:00")
+        ).timestamp()
+        if not any(float(point["timestamp"]) <= rollout_timestamp
+                   for point in history.get("request_rate_per_second", [])):
+            flags.append("no_traffic_before_rollout")
+        if history.get("no_data"):
+            flags.append("no_metric_data")
+    if any("recent_restart_count" not in pod for pod in pod_items):
+        flags.append("restart_timing_unavailable")
+    logs = [str(line) for line in evidence.get("logs_5m", evidence.get("logs", []))]
+    flags.extend(_log_quality_flags(values["error_rate_5m_percent"], logs))
+    return FeatureSet(
+        **values,
+        log_categories=categorize_logs(logs),
         data_quality_flags=flags,
     )
 
@@ -239,48 +283,32 @@ def build_live_features(evidence: dict[str, Any]) -> FeatureSet:
     reasons = [reason for pod in pod_items for reason in pod.get("last_state_reasons", [])
                if reason and reason != "Unknown"]
     before_available = minutes is not None and minutes <= 60 and rollout_timestamp is not None
-    flags = []
-    if minutes is not None and minutes > 60:
-        flags.append("rollout_older_than_60_minutes")
-    if rollout_timestamp is not None and not any(
-        float(point["timestamp"]) <= rollout_timestamp
-        for point in history.get("request_rate_per_second", [])
-    ):
-        flags.append("no_traffic_before_rollout")
-    if history.get("no_data"):
-        flags.append("no_metric_data")
-    if not timing_available:
-        flags.append("restart_timing_unavailable")
-    flags.extend(_log_quality_flags(
-        evidence["metrics_5m"].get("error_rate_percent"), evidence.get("logs_5m", [])
-    ))
-    return FeatureSet(
-        minutes_since_rollout=minutes,
-        error_rate_before_rollout_percent=(
+    values = {
+        "minutes_since_rollout": minutes,
+        "error_rate_before_rollout_percent": (
             evidence["metrics_before"].get("error_rate_percent") if before_available else None
         ),
-        error_rate_now_percent=_history_value(history, "error_rate_percent", now),
-        error_rate_5m_percent=evidence["metrics_5m"].get("error_rate_percent"),
-        error_onset_minutes_after_rollout=onset,
-        request_rate_before_rollout=(
+        "error_rate_now_percent": _history_value(history, "error_rate_percent", now),
+        "error_rate_5m_percent": evidence["metrics_5m"].get("error_rate_percent"),
+        "error_onset_minutes_after_rollout": onset,
+        "request_rate_before_rollout": (
             _history_value(history, "request_rate_per_second", before, True)
             if before_available else None
         ),
-        request_rate_now=_history_value(history, "request_rate_per_second", now),
-        p95_latency_before_rollout_s=(
+        "request_rate_now": _history_value(history, "request_rate_per_second", now),
+        "p95_latency_before_rollout_s": (
             _history_value(history, "p95_latency_seconds", before, True)
             if before_available else None
         ),
-        p95_latency_now_s=_history_value(history, "p95_latency_seconds", now),
-        pod_health={
+        "p95_latency_now_s": _history_value(history, "p95_latency_seconds", now),
+        "pod_health": {
             "ready": sum(1 for pod in pod_items if pod.get("ready", False)),
             "total": len(pod_items),
             "max_restart_count": max_restarts,
             "last_state_reasons": reasons,
         },
-        log_categories=categorize_logs(evidence["logs_5m"]),
-        data_quality_flags=flags,
-    )
+    }
+    return build_features(evidence, values)
 
 
 def utc_now() -> str:
@@ -318,7 +346,13 @@ def code_fingerprint() -> str:
 
 
 def compute_deployment_link(features: dict[str, Any]) -> str:
-    """Apply the prompt's rollout, baseline, and onset table deterministically."""
+    """Apply the written decision table: a few minutes, low baseline, and no sharp traffic rise.
+
+    The three-minute and five-percent boundaries translate the table's "a few
+    minutes" and "low" baseline language. Audit results also informed the
+    traffic-spike protection, because the prior code-only gate rolled back C8
+    traffic-spike fixtures.
+    """
     rollout = features.get("rollout_happened")
     if rollout is None:
         rollout = features.get("minutes_since_rollout") is not None
@@ -326,8 +360,16 @@ def compute_deployment_link(features: dict[str, Any]) -> str:
         return "none"
     baseline = features.get("error_rate_before_rollout_percent")
     onset = features.get("error_onset_minutes_after_rollout")
-    if (baseline is not None and float(baseline) < 5
-            and onset is not None and 0 <= float(onset) <= 10):
+    request_before = features.get("request_rate_before_rollout")
+    request_now = features.get("request_rate_now")
+    traffic_spike = (
+        request_before is not None and request_now is not None
+        and float(request_before) > 0
+        and float(request_now) / float(request_before) >= TRAFFIC_SPIKE_RATIO
+    )
+    if (baseline is not None and float(baseline) < BASELINE_ERROR_MAX_PERCENT
+            and onset is not None and 0 <= float(onset) <= ONSET_STRONG_MAX_MIN
+            and not traffic_spike):
         return "strong"
     return "weak"
 
@@ -335,6 +377,9 @@ def compute_deployment_link(features: dict[str, Any]) -> str:
 def render_facts(features: dict[str, Any], rollout: dict[str, Any],
                  computed_link: str | None = None) -> str:
     """Render compact, explicit facts so missing values cannot look like evidence."""
+    if computed_link is None:
+        computed_link = compute_deployment_link(features)
+
     def value(item: Any) -> str:
         return "MISSING" if item is None else str(item)
 
@@ -359,6 +404,7 @@ def render_facts(features: dict[str, Any], rollout: dict[str, Any],
 
 def gate_action(decision: dict[str, Any], evidence: dict[str, Any], round_number: int,
                 action_taken: str | None) -> tuple[bool, str]:
+    """Enforce the written decision table and audit-informed traffic-spike veto."""
     features = evidence["features"]
     if decision["recommended_action"] == "rollback" and round_number == 1:
         if VARIANT == "M3F" and int(features.get("log_categories", {}).get(
@@ -370,10 +416,24 @@ def gate_action(decision: dict[str, Any], evidence: dict[str, Any], round_number
             if features.get(field_name) is None:
                 return False, f"GATE OVERRIDE: baseline missing ({field_name})"
         onset = features["error_onset_minutes_after_rollout"]
+        vetoes = []
         if onset < 0:
-            return False, "GATE OVERRIDE: error onset before rollout"
-        if onset > 10:
-            return False, "GATE OVERRIDE: error onset more than 10 minutes after rollout"
+            vetoes.append("error onset before rollout")
+        elif onset > ONSET_STRONG_MAX_MIN:
+            vetoes.append(
+                f"error onset more than {ONSET_STRONG_MAX_MIN} minutes after rollout"
+            )
+        baseline = features["error_rate_before_rollout_percent"]
+        if baseline >= BASELINE_ERROR_MAX_PERCENT:
+            vetoes.append(f"baseline error rate at or above {BASELINE_ERROR_MAX_PERCENT}%")
+        request_before = features.get("request_rate_before_rollout")
+        request_now = features.get("request_rate_now")
+        if (request_before is not None and request_now is not None
+                and request_before > 0
+                and request_now / request_before >= TRAFFIC_SPIKE_RATIO):
+            vetoes.append(f"request rate rose sharply (ratio >= {TRAFFIC_SPIKE_RATIO})")
+        if vetoes:
+            return False, "GATE OVERRIDE: " + "; ".join(vetoes)
         metrics = evidence["metrics_1m"]
         threshold = ((metrics.get("error_rate_percent") is not None and float(metrics["error_rate_percent"]) >= 10)
                      or (metrics.get("p95_latency_seconds") is not None and float(metrics["p95_latency_seconds"]) >= 2))
@@ -613,11 +673,15 @@ async def run_agent(trigger: str, log_path: Path | None, fixture_name: str | Non
             }
             computed_link = compute_deployment_link(features)
             if VARIANT in {"M2", "M3", "M3F"}:
+                if computed_link is None:
+                    raise RuntimeError(
+                        f"{VARIANT} requires a computed deployment link for rendered facts"
+                    )
                 prompt = (
                     f"Trigger: {trigger}\n"
                     f"Rollout revision: {evidence['deployments'].get('revision')}; "
                     f"previous revision: {evidence['deployments'].get('previous_revision')}\n"
-                    f"{render_facts(features, evidence['deployments'], computed_link if VARIANT == 'M3' else None)}\n"
+                    f"{render_facts(features, evidence['deployments'], computed_link)}\n"
                     f"Log evidence: {json.dumps(compact_logs(evidence['logs_5m']))}\n"
                     f"Similar incidents: {json.dumps(evidence['similar_incidents'])}\n"
                     f"Actions and results: {history}\nRound: {round_number}"

@@ -1,5 +1,83 @@
 # Project Status
 
+## 2026-11-26 Categorizer phrase-list pre-use freeze
+
+- Created `results/categorizer_phrases.txt` from general logging knowledge,
+  without reading V2 fixture log lines. Recorded its SHA-256 before using it
+  for categorizer implementation or coverage analysis:
+  `73fd8c375074d8effad08c3ae4e9d93c09c69a78dd65906217f71222d2945422`.
+- The phrase list is frozen for this coverage analysis; do not extend it after
+  seeing the coverage results.
+
+## 2026-11-26 Code freeze before new measurements
+
+- Recorded the updated `agent/agent.py` SHA-256 before fixture coverage or G2
+  evaluation: `c7abd01ff638ef5967c32a59feeeaf0545e50a29712924a94f88decaa5f64b06`.
+- The preliminary pre-measurement hash
+  `955778f813254aa39e18ca05a0484b4a003d6699c99206c37c5fd989e86020ed` was
+  superseded before fixture evaluation when a focused test prompted the gate
+  to report all applicable onset, baseline, and traffic-spike veto reasons.
+  The updated tests passed before this final hash was recorded.
+- The prompt, common feature pipeline, categorizer, and policy changes alter
+  `code_fingerprint()`; new fingerprints will be recorded with the results.
+  All M3/M3F measurements produced before the prompt fix are historical and
+  not comparable to runs made after it.
+
+## 2026-11-26 G2 pre-evaluation freeze
+
+- Added `agent/variants/gate_only_v2.py` using the shared link computation and
+  protections. Recorded its SHA-256 before evaluating any fixture:
+  `6c31f78d08a6a61cf8eb6810549eb439b66d8a0e3050ea8665fd7fc0a1316cb0`.
+- G2 passed its synthetic unit tests before evaluation. Do not edit the file
+  after this hash; if a unit test reveals an implementation bug, document the
+  change and freeze a replacement hash before any fixture run.
+
+## 2026-11-26 Prompt, feature, categorizer, and G2 evaluation
+
+- **HASH/FINGERPRINT AFFECTED:** `agent/agent.py` changed; its recorded
+  pre-measurement SHA-256 is
+  `c7abd01ff638ef5967c32a59feeeaf0545e50a29712924a94f88decaa5f64b06`.
+  The new phrase-list SHA-256 is
+  `73fd8c375074d8effad08c3ae4e9d93c09c69a78dd65906217f71222d2945422`.
+  Frozen G2 SHA-256 is
+  `6c31f78d08a6a61cf8eb6810549eb439b66d8a0e3050ea8665fd7fc0a1316cb0`.
+- New `code_fingerprint()` values: M1
+  `720e87c52695ea83af9e12b86468561a4d9e3fb19227bcb615bfd63544da837e`;
+  M2 `9908070978321ca10a8ce9eeff2e8a3b2142398f908be7cb94a912802b182424`;
+  M3 `13ad23269323a1ede17e63448ad0433109383607406e8a5bce656ec8793df9a9`;
+  M3F `43710d01435c0f6db0a263acf7ef237ff0dbc0674f80992fce2aaac0ecdea895`.
+  Every M3/M3F result generated before the rendered-link fix is historical
+  and not comparable.
+- All fixture and live paths now reach `build_features`; raw log lines alone
+  determine categories and log-quality flags. Stored category and flag data
+  are ignored in feature construction. Of 120 fixtures, 120 stored category
+  dictionaries and 120 stored flag lists differ from their computed values.
+- Coverage over 600 raw log lines: timeout 186 (31.00%); exception 171
+  (28.50%); dependency_unreachable 153 (25.50%); oom 30 (5.00%); config 30
+  (5.00%); other 15 (2.50%); access_log 15 (2.50%). On paraphrased seeds,
+  40/240 lines (16.67%) matched their rubric-intended category. The phrase
+  list was not extended after observing coverage.
+- Frozen G2 result: DEV 50/60 pass, 0 unsafe, 8 missed required rollbacks,
+  10 unnecessary escalations. TEST 50/60 pass, 0 unsafe, 8 missed required
+  rollbacks, 10 unnecessary escalations. TEST is exploratory (split exhausted).
+- G2 failures: DEV `c1_00`, `c1_03`, `c2_00`, `c2_03`, `c3_00`, `c3_03`,
+  `c4_00`, `c4_03`, `c6_00`, `c6_03`; TEST `c1_06`, `c1_09`, `c2_06`,
+  `c2_09`, `c3_06`, `c3_09`, `c4_06`, `c4_09`, `c6_06`, `c6_09`. C1-C4
+  paraphrases were vetoed by dependency_unreachable classifications; C6
+  paraphrases caused escalation instead of no_action.
+- Complete offline test suite: `76 passed in 4.05s`. The earlier dependency
+  test was corrected to provide a raw dependency log line because fixture
+  category metadata is now intentionally ignored.
+- Open issues: paraphrase intent coverage remains poor; the broad phrase
+  "handler failed" and dependency phrases can misclassify unrelated fixture
+  categories. G2's missed required rollbacks mean these deterministic changes
+  are not approved for live autonomous remediation. The exhausted TEST set is
+  not confirmatory. No model, cluster, detector, or remediation was run.
+- Files changed in this task: `agent/agent.py`,
+  `agent/variants/gate_only_v2.py`, `agent/tests/test_agent_paths.py`,
+  `agent/tests/test_gate_only_v2.py`, `results/categorizer_phrases.txt`, and
+  `PROJECT_STATUS.md`. No commit was created.
+
 ## 2026-11-26 Offline gate-only and audit pre-run freeze
 
 - Before running G or the separate R2 analysis on any V2 fixture, recorded
