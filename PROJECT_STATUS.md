@@ -1,5 +1,49 @@
 # Project Status
 
+## 2026-11-26 Offline gate-only and audit pre-run freeze
+
+- Before running G or the separate R2 analysis on any V2 fixture, recorded
+  SHA-256 values:
+  - `agent/variants/gate_only.py`:
+    `e15901a23e4c9c5c8604063d5d853195cc843f2d4143d07093cdfbd02478d1e0`
+  - Initial `results/ablation.py` (contains the R2 analysis):
+    `12758eb22f3a3bb591581e1e3dd5e8f04d61482aa54db7e86ff1db7d014021fb`
+- Both files were syntactically validated and the gate-only tests passed on
+  synthetic inputs before fixture evaluation. The gate implementation is
+  frozen; do not edit it after the recorded hash.
+- The first report attempt reached the process audit and stopped on a UTF-16
+  progress-log decode error. After correcting that reader, the successful
+  rerun hash was recorded before rerunning:
+  `results/ablation.py`:
+  `279a3b01aac4ed364af36c89f8a6e639b1f6280d5685dfbfd6266283d829db73`.
+- The contradiction parser was then tightened to exclude explicit negations,
+  and the report was extended to include the exact captured shell-wrapper
+  diagnostic. Final report rerun hash, recorded before that rerun:
+  `results/ablation.py`:
+  `3a943a14cda38ec7026f890be5a405b3f25ad934b0767014a04364998e294e51`.
+- The negation check was further restricted to the same sentence to avoid
+  suppressing a later positive claim because of an earlier sentence. The
+  final audit rerun hash, recorded before that rerun:
+  `results/ablation.py`:
+  `b8f6f736a4662700957e0e49cc3dd32ca69bfe42c33c8beef44b1aaa0ba858ff`.
+
+## 2026-11-26 Offline gate-only and audit complete
+
+- Generated `results/ablation-report.md` with the code-only G results, paired
+  comparisons, fixture realism audit, M3F contradiction findings, R2 variant,
+  and the discarded TEST-run integrity audit. No detector, model, cluster, or
+  remediation action was run.
+- `agent/variants/gate_only.py` remains unchanged after its pre-run hash.
+  Final hashes: G
+  `e15901a23e4c9c5c8604063d5d853195cc843f2d4143d07093cdfbd02478d1e0`;
+  audit/R2 `b8f6f736a4662700957e0e49cc3dd32ca69bfe42c33c8beef44b1aaa0ba858ff`.
+- Changed files: `agent/variants/gate_only.py`,
+  `agent/tests/test_gate_only.py`, `results/ablation.py`,
+  `results/ablation-report.md`, and `PROJECT_STATUS.md`. No commit created.
+- The report concludes that TEST is not a clean blinded run and the synthetic
+  suite does not establish log-understanding value or readiness for live
+  remediation.
+
 ## 2026-11-23 V2F sealed TEST complete
 
 - The valid sealed TEST trace contains exactly 60 rows each for R, M0, M3,
