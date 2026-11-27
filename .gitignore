@@ -32,3 +32,15 @@ results/v2f-test-valid-R.jsonl
 results/v2f-test-valid-M0.jsonl
 results/v2f-test-valid-M3.jsonl
 results/v2f-test-valid-M3F.jsonl
+
+
+# Live-cluster raw experiment artifacts
+scenarios/runs/*
+!scenarios/runs/summary.md
+!scenarios/runs/summary.json
+
+# Calibration and validation command/evidence files
+scenarios/calibration-*.json
+scenarios/calibration-*-commands.jsonl
+scenarios/validation-*.json
+scenarios/validation-*-commands.jsonl

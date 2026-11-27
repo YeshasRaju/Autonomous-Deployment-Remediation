@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-gen
+  labels:
+    app: load-gen
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: load-gen
+  template:
+    metadata:
+      labels:
+        app: load-gen
+    spec:
+      containers:
+        - name: load-gen
+          image: curlimages/curl:8.10.1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TARGET_URL
+              value: http://payment-service/
+            - name: LOOPS
+              value: "2"
+            - name: REQUEST_INTERVAL
+              value: "0.5"
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              i=0
+              while [ "$i" -lt "$LOOPS" ]; do
+                (
+                  while true; do
+                    curl -sS --max-time 5 -o /dev/null "$TARGET_URL" || true
+                    sleep "$REQUEST_INTERVAL"
+                  done
+                ) &
+                i=$((i + 1))
+              done
+              wait

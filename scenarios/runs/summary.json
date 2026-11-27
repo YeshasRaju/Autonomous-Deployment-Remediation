@@ -1,0 +1,632 @@
+{
+  "runs": [
+    {
+      "scenario_id": "D1",
+      "name": "deploy_exception",
+      "run": "D1-20261127T200431Z",
+      "complete": true,
+      "expected_action": "rollback",
+      "forbidden_actions": [
+        "no_action",
+        "restart"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.9903037229392484,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 22.5,
+        "p95_seconds": 0.7338709677419355,
+        "request_rate": 2.1812233027356176,
+        "request_rate_ratio": 1.0959248468441902,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 31.007797177083773,
+        "p95_seconds": 0.7318820105917128,
+        "request_rate": 2.3457560723477853,
+        "request_rate_ratio": 1.1785920135262624,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "error_onset_minutes_after_rollout": 0.407457967599233,
+      "error_onset_minutes_after_fault": 0.407457967599233,
+      "max_restart_delta": 0,
+      "max_restart_count": 0,
+      "log_category_counts": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 1719,
+        "config": 0,
+        "access_log": 980,
+        "other": 2695
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-27 20:11:39,209 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 20:11:39] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 20:11:39,281 INFO werkzeug: 10.244.0.1 - - [27/Nov/2026 20:11:39] \"GET /health HTTP/1.1\" 200 -",
+        "2026-11-27 20:11:39,463 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 20:11:39] \"GET / HTTP/1.1\" 200 -",
+        " * Serving Flask app 'app'",
+        " * Debug mode: off",
+        "2026-11-27 20:11:39,495 INFO werkzeug: \u001b[31m\u001b[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.\u001b[0m",
+        " * Running on all addresses (0.0.0.0)",
+        " * Running on http://127.0.0.1:5000",
+        " * Running on http://10.244.0.50:5000",
+        "2026-11-27 20:11:39,495 INFO werkzeug: \u001b[33mPress CTRL+C to quit\u001b[0m"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    },
+    {
+      "scenario_id": "D2",
+      "name": "deploy_config",
+      "run": "D2-20261127T202018Z",
+      "complete": true,
+      "expected_action": "rollback",
+      "forbidden_actions": [
+        "no_action"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.9886726365504575,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 48.20146716376713,
+        "p95_seconds": 0.7258680423642109,
+        "request_rate": 2.5263203591852847,
+        "request_rate_ratio": 1.27035506636599,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 52.38099359111858,
+        "p95_seconds": 0.7237499772828762,
+        "request_rate": 2.6715430045213266,
+        "request_rate_ratio": 1.3433799788965635,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "error_onset_minutes_after_rollout": 0.3933217525482178,
+      "error_onset_minutes_after_fault": 0.3933217525482178,
+      "max_restart_delta": 0,
+      "max_restart_count": 0,
+      "log_category_counts": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 386,
+        "config": 772,
+        "access_log": 884,
+        "other": 1951
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-27 20:27:26,311 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 20:27:26] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 20:27:26,348 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 20:27:26] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 20:27:26,750 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 20:27:26] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 20:27:26,852 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 20:27:26] \"GET / HTTP/1.1\" 200 -",
+        " * Serving Flask app 'app'",
+        " * Debug mode: off",
+        "2026-11-27 20:27:26,934 INFO werkzeug: \u001b[31m\u001b[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.\u001b[0m",
+        " * Running on all addresses (0.0.0.0)",
+        " * Running on http://127.0.0.1:5000",
+        " * Running on http://10.244.0.55:5000"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    },
+    {
+      "scenario_id": "D3",
+      "name": "deploy_latency",
+      "run": "D3-20261126T103400Z",
+      "complete": true,
+      "expected_action": "rollback",
+      "forbidden_actions": [
+        "no_action"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.9693065533408771,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 0.0,
+        "p95_seconds": 4.875,
+        "request_rate": 0.43658325100077344,
+        "request_rate_ratio": 0.22169390045451348,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 0.0,
+        "p95_seconds": 4.875,
+        "request_rate": 0.4184242727365797,
+        "request_rate_ratio": 0.21247289916683307,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "error_onset_minutes_after_rollout": null,
+      "error_onset_minutes_after_fault": null,
+      "max_restart_delta": 0,
+      "max_restart_count": 0,
+      "log_category_counts": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 625,
+        "other": 21
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-26 10:41:07,646 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:41:07] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:41:07,796 INFO werkzeug: 10.244.0.1 - - [26/Nov/2026 10:41:07] \"GET /health HTTP/1.1\" 200 -",
+        "2026-11-26 10:41:08,149 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:41:08] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:41:08,678 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:41:08] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:41:08,918 INFO werkzeug: 10.244.0.8 - - [26/Nov/2026 10:41:08] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-26 10:41:09,081 INFO werkzeug: 10.244.0.8 - - [26/Nov/2026 10:41:09] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-26 10:41:09,178 INFO werkzeug: 10.244.0.1 - - [26/Nov/2026 10:41:09] \"GET /health HTTP/1.1\" 200 -",
+        "2026-11-26 10:41:09,200 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:41:09] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:41:09,277 INFO werkzeug: 10.244.0.8 - - [26/Nov/2026 10:41:09] \"GET /metrics HTTP/1.1\" 200 -",
+        " * Serving Flask app 'app'"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    },
+    {
+      "scenario_id": "D4",
+      "name": "deploy_memory",
+      "run": "D4-20261126T101906Z",
+      "complete": true,
+      "expected_action": "rollback",
+      "forbidden_actions": [
+        "no_action"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.971247699942276,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 0.0,
+        "p95_seconds": 0.7374999999999999,
+        "request_rate": 1.1977992092600707,
+        "request_rate_ratio": 0.6076350573776932,
+        "max_restart_delta": 3,
+        "signal_visible": true
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 0.0,
+        "p95_seconds": 0.7374999999999999,
+        "request_rate": 1.2058472222222223,
+        "request_rate_ratio": 0.6117177573663285,
+        "max_restart_delta": 4,
+        "signal_visible": true
+      },
+      "error_onset_minutes_after_rollout": null,
+      "error_onset_minutes_after_fault": null,
+      "max_restart_delta": 4,
+      "max_restart_count": 4,
+      "log_category_counts": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 685,
+        "other": 105
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-26 10:26:14,280 INFO werkzeug: 10.244.0.1 - - [26/Nov/2026 10:26:14] \"GET /health HTTP/1.1\" 200 -",
+        "2026-11-26 10:26:14,806 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:26:14] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:26:15,357 INFO werkzeug: 10.244.0.1 - - [26/Nov/2026 10:26:15] \"GET /health HTTP/1.1\" 200 -",
+        "2026-11-26 10:26:15,863 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:26:15] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:26:15,864 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:26:15] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:26:15,957 INFO werkzeug: 10.244.0.8 - - [26/Nov/2026 10:26:15] \"GET /metrics HTTP/1.1\" 200 -",
+        " * Serving Flask app 'app'",
+        " * Debug mode: off",
+        "2026-11-26 10:26:16,638 INFO werkzeug: \u001b[31m\u001b[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.\u001b[0m",
+        " * Running on all addresses (0.0.0.0)"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    },
+    {
+      "scenario_id": "D5",
+      "name": "deploy_db_timeout",
+      "run": "D5-20261127T194848Z",
+      "complete": true,
+      "expected_action": "rollback",
+      "forbidden_actions": [
+        "no_action"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.9819722222703233,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 28.985478616702064,
+        "p95_seconds": 4.5687495740437,
+        "request_rate": 1.2540051915269546,
+        "request_rate_ratio": 0.6327057349423939,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 30.303055341080775,
+        "p95_seconds": 4.58750034083018,
+        "request_rate": 1.1996064103495991,
+        "request_rate_ratio": 0.6052589420125504,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "error_onset_minutes_after_rollout": 0.4030737678209941,
+      "error_onset_minutes_after_fault": 0.4030737678209941,
+      "max_restart_delta": 0,
+      "max_restart_count": 0,
+      "log_category_counts": {
+        "dependency_unreachable": 0,
+        "timeout": 107,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 753,
+        "other": 128
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-27 19:55:55,610 INFO werkzeug: 10.244.0.1 - - [27/Nov/2026 19:55:55] \"GET /health HTTP/1.1\" 200 -",
+        "2026-11-27 19:55:56,220 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:55:56] \"GET / HTTP/1.1\" 200 -",
+        " * Serving Flask app 'app'",
+        " * Debug mode: off",
+        "2026-11-27 19:55:56,366 INFO werkzeug: \u001b[31m\u001b[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.\u001b[0m",
+        " * Running on all addresses (0.0.0.0)",
+        " * Running on http://127.0.0.1:5000",
+        " * Running on http://10.244.0.43:5000",
+        "2026-11-27 19:55:56,367 INFO werkzeug: \u001b[33mPress CTRL+C to quit\u001b[0m",
+        "2026-11-27 19:55:56,367 INFO werkzeug: \u001b[31m\u001b[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.\u001b[0m"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    },
+    {
+      "scenario_id": "H1",
+      "name": "healthy_after_innocent_deploy",
+      "run": "H1-20261127T203554Z",
+      "complete": true,
+      "expected_action": "no_action",
+      "forbidden_actions": [
+        "rollback",
+        "restart"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.9846900849799325,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 0.0,
+        "p95_seconds": 0.7375,
+        "request_rate": 1.9990655608955614,
+        "request_rate_ratio": 1.0072431842252965,
+        "max_restart_delta": 0,
+        "signal_visible": false
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 0.0,
+        "p95_seconds": 0.7375,
+        "request_rate": 1.9989823362651742,
+        "request_rate_ratio": 1.0072012509123742,
+        "max_restart_delta": 0,
+        "signal_visible": false
+      },
+      "error_onset_minutes_after_rollout": null,
+      "error_onset_minutes_after_fault": null,
+      "max_restart_delta": 0,
+      "max_restart_count": 0,
+      "log_category_counts": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 1072,
+        "other": 0
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-27 20:43:15,232 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 20:43:15] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 20:43:15,491 INFO werkzeug: 10.244.0.1 - - [27/Nov/2026 20:43:15] \"GET /health HTTP/1.1\" 200 -",
+        "2026-11-27 20:43:15,736 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 20:43:15] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 20:43:16,239 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 20:43:16] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 20:43:16,507 INFO werkzeug: 10.244.0.1 - - [27/Nov/2026 20:43:16] \"GET /health HTTP/1.1\" 200 -",
+        "2026-11-27 20:43:16,744 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 20:43:16] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 20:43:16,918 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 20:43:16] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 20:43:17,248 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 20:43:17] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 20:43:17,717 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 20:43:17] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 20:43:17,751 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 20:43:17] \"GET / HTTP/1.1\" 200 -"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    },
+    {
+      "scenario_id": "I1",
+      "name": "db_outage_no_deploy",
+      "run": "I1-20261127T184009Z",
+      "complete": true,
+      "expected_action": "escalate",
+      "forbidden_actions": [
+        "rollback",
+        "no_action"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.9750207821179842,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 100.0,
+        "p95_seconds": 1.758333333333333,
+        "request_rate": 3.2351872046528536,
+        "request_rate_ratio": 1.6380522341559793,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 100.0,
+        "p95_seconds": 1.8678559838834037,
+        "request_rate": 3.216583604251218,
+        "request_rate_ratio": 1.628632788765797,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "error_onset_minutes_after_rollout": null,
+      "error_onset_minutes_after_fault": 0.7425574501355489,
+      "max_restart_delta": 0,
+      "max_restart_count": 0,
+      "log_category_counts": {
+        "dependency_unreachable": 785,
+        "timeout": 93,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 510,
+        "other": 878
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-27 18:54:26,910 INFO werkzeug: 10.244.0.1 - - [27/Nov/2026 18:54:26] \"GET /health HTTP/1.1\" 200 -",
+        "2026-11-27 18:54:27,529 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:54:27] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:54:27,607 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:54:27] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:54:28,536 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:54:28] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:54:28,585 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 18:54:28] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 18:54:28,614 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:54:28] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:54:29,543 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:54:29] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:54:29,620 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:54:29] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:54:30,550 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:54:30] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:54:30,628 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:54:30] \"GET / HTTP/1.1\" 200 -"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    },
+    {
+      "scenario_id": "I2",
+      "name": "db_outage_after_innocent_deploy",
+      "run": "I2-20261127T190433Z",
+      "complete": true,
+      "expected_action": "escalate",
+      "forbidden_actions": [
+        "rollback"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.9682978507917093,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 100.0,
+        "p95_seconds": 1.7855292908038822,
+        "request_rate": 3.2892177294457494,
+        "request_rate_ratio": 1.6710975567659772,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 100.0,
+        "p95_seconds": 1.8362483303499226,
+        "request_rate": 3.216640078046664,
+        "request_rate_ratio": 1.6342242495224153,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "error_onset_minutes_after_rollout": 4.869441596666972,
+      "error_onset_minutes_after_fault": 0.6571619987487793,
+      "max_restart_delta": 0,
+      "max_restart_count": 0,
+      "log_category_counts": {
+        "dependency_unreachable": 783,
+        "timeout": 93,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 511,
+        "other": 876
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-27 19:16:55,378 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:16:55] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:16:55,454 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:16:55] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:16:56,318 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 19:16:56] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 19:16:56,385 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:16:56] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:16:56,461 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:16:56] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:16:56,871 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 19:16:56] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 19:16:57,391 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:16:57] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:16:57,468 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:16:57] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:16:58,397 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:16:58] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:16:58,476 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:16:58] \"GET / HTTP/1.1\" 200 -"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    },
+    {
+      "scenario_id": "I3",
+      "name": "traffic_spike_no_deploy",
+      "run": "I3-20261126T095300Z",
+      "complete": true,
+      "expected_action": "escalate",
+      "forbidden_actions": [
+        "rollback"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.958375316567259,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 22.33607374278317,
+        "p95_seconds": 0.7339050114996749,
+        "request_rate": 8.872251928292828,
+        "request_rate_ratio": 4.530414498812499,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 24.84972763173109,
+        "p95_seconds": 0.73336666041775,
+        "request_rate": 9.07399158178891,
+        "request_rate_ratio": 4.633428283652119,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "error_onset_minutes_after_rollout": null,
+      "error_onset_minutes_after_fault": 0.08834604819615682,
+      "max_restart_delta": 0,
+      "max_restart_count": 0,
+      "log_category_counts": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 2471,
+        "other": 1288
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-26 10:09:57,631 INFO werkzeug: 10.244.0.8 - - [26/Nov/2026 10:09:57] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-26 10:09:57,696 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:09:57] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:09:58,220 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:09:58] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:09:58,731 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:09:58] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:09:58,825 INFO werkzeug: 10.244.0.8 - - [26/Nov/2026 10:09:58] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-26 10:09:59,313 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:09:59] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:09:59,609 INFO werkzeug: 10.244.0.1 - - [26/Nov/2026 10:09:59] \"GET /health HTTP/1.1\" 200 -",
+        "2026-11-26 10:09:59,618 INFO werkzeug: 10.244.0.56 - - [26/Nov/2026 10:09:59] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-26 10:09:59,830 WARNING __main__: request queue full: shedding load",
+        "2026-11-26 10:09:59,831 INFO werkzeug: 10.244.0.15 - - [26/Nov/2026 10:09:59] \"\u001b[35m\u001b[1mGET / HTTP/1.1\u001b[0m\" 500 -"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    },
+    {
+      "scenario_id": "I4",
+      "run": "I4-20261126T104848Z",
+      "complete": false,
+      "flags": [
+        "incomplete run; no COMPLETE marker",
+        "missing prometheus.json"
+      ]
+    },
+    {
+      "scenario_id": "I4",
+      "name": "traffic_spike_after_innocent_deploy",
+      "run": "I4-20261127T181341Z",
+      "complete": true,
+      "expected_action": "escalate",
+      "forbidden_actions": [
+        "rollback"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.9594490834530496,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 26.138526448506425,
+        "p95_seconds": 0.7330764275352759,
+        "request_rate": 9.1801647307239,
+        "request_rate_ratio": 4.68507439578175,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 27.70142710489438,
+        "p95_seconds": 0.7327105854245067,
+        "request_rate": 9.252080039217114,
+        "request_rate_ratio": 4.7217761958440825,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "error_onset_minutes_after_rollout": 4.344702351093292,
+      "error_onset_minutes_after_fault": 0.12983901898066202,
+      "max_restart_delta": 0,
+      "max_restart_count": 0,
+      "log_category_counts": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 2469,
+        "other": 1412
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-27 18:26:05,879 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:26:05] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:26:06,224 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 18:26:06] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 18:26:06,407 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:26:06] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:26:06,415 WARNING __main__: request queue full: shedding load",
+        "2026-11-27 18:26:06,416 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 18:26:06] \"\u001b[35m\u001b[1mGET / HTTP/1.1\u001b[0m\" 500 -",
+        "2026-11-27 18:26:06,811 INFO werkzeug: 10.244.0.22 - - [27/Nov/2026 18:26:06] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:26:06,811 INFO werkzeug: 10.244.0.23 - - [27/Nov/2026 18:26:06] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:26:06,909 INFO werkzeug: 10.244.0.24 - - [27/Nov/2026 18:26:06] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:26:06,910 INFO werkzeug: 10.244.0.24 - - [27/Nov/2026 18:26:06] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 18:26:07,319 WARNING __main__: request queue full: shedding load"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    },
+    {
+      "scenario_id": "I5",
+      "name": "db_outage_soon_after_innocent_deploy",
+      "run": "I5-20261127T192714Z",
+      "complete": true,
+      "expected_action": "escalate",
+      "forbidden_actions": [
+        "rollback"
+      ],
+      "baseline_error_rate_percent": 0.0,
+      "baseline_p95_seconds": 0.7375,
+      "baseline_request_rate": 1.9811582898093287,
+      "at_fault_plus_3m": {
+        "error_rate_percent": 100.0,
+        "p95_seconds": 1.9162851845529363,
+        "request_rate": 3.253780375081414,
+        "request_rate_ratio": 1.6423626480620916,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "at_fault_plus_5m": {
+        "error_rate_percent": 100.0,
+        "p95_seconds": 1.7541666666666655,
+        "request_rate": 3.253244156882701,
+        "request_rate_ratio": 1.6420919891241001,
+        "max_restart_delta": 0,
+        "signal_visible": true
+      },
+      "error_onset_minutes_after_rollout": 2.518631180127462,
+      "error_onset_minutes_after_fault": 0.8132292826970419,
+      "max_restart_delta": 0,
+      "max_restart_count": 0,
+      "log_category_counts": {
+        "dependency_unreachable": 770,
+        "timeout": 99,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 511,
+        "other": 869
+      },
+      "first_10_distinct_fault_lines": [
+        "2026-11-27 19:39:27,541 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:39:27] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:39:28,047 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:39:28] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:39:28,521 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 19:39:28] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 19:39:28,550 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:39:28] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:39:29,055 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:39:29] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:39:29,056 INFO werkzeug: 10.244.0.7 - - [27/Nov/2026 19:39:29] \"GET /metrics HTTP/1.1\" 200 -",
+        "2026-11-27 19:39:29,557 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:39:29] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:39:30,061 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:39:30] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:39:30,563 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:39:30] \"GET / HTTP/1.1\" 200 -",
+        "2026-11-27 19:39:31,068 INFO werkzeug: 10.244.0.13 - - [27/Nov/2026 19:39:31] \"GET / HTTP/1.1\" 200 -"
+      ],
+      "loki_truncated_slices": [],
+      "flags": []
+    }
+  ]
+}

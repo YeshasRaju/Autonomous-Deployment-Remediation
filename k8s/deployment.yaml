@@ -32,6 +32,20 @@ spec:
           imagePullPolicy: Never # use the locally-built minikube image
           ports:
             - containerPort: 5000
+          env:
+            - name: DB_HOST
+              value: payment-db
+            - name: MAX_INFLIGHT
+              value: "2"
+            - name: WORK_MS
+              value: "500"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
           readinessProbe:
             httpGet:
               path: /health

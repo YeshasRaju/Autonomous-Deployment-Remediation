@@ -1,5 +1,79 @@
 # Project Status
 
+## 2026-11-26 Live-cluster scenario ground truth frozen
+
+- Created `scenarios/SCENARIOS.md` before changing application code or running
+  scenario experiments. Its SHA-256 is
+  `CA6B8604AB902C707D41E8C0E713EF9EB1297F241212E4DE084ED9BA412DE0B2`.
+- Scenario labels, timing rules, steps, and rationales are frozen in that
+  document; run metadata must copy labels from it.
+
+## 2026-11-26 Live-cluster calibration and fault validation
+
+- Calibration passed with `MAX_INFLIGHT=2`, `WORK_MS=500`, and four load
+  generators: baseline error rate 0%, request rate 1.9522 rps, and p95 0.7375s;
+  spike error rate 25.43%, request rate 8.9988 rps, p95 0.7332s, or 4.61x
+  baseline request rate. `MAX_INFLIGHT=1` was rejected because it shed requests
+  under baseline traffic. No further calibration change was made.
+- All seven two-minute fault validations showed their intended signal and
+  restored to v1/DB/load-gen baseline with at least two continuous minutes of
+  zero errors:
+  - v3: 30.95% errors, p95 0.7319s, 2.2912 rps.
+  - v4: 48.97% errors, p95 0.7255s, 2.6365 rps.
+  - v5: 0% errors, p95 4.8750s, 0.4364 rps.
+  - v6: 0% errors, p95 0.7375s, 1.3274 rps, 2 service restarts.
+  - v2: 27.54% errors, p95 4.5460s, 1.2547 rps.
+  - DB outage: 100% errors, p95 1.8132s, 3.1647 rps; logs included both
+    connection-refused and timed-out payment-db errors.
+  - Traffic spike: 25.25% errors, p95 0.7333s, 8.9324 rps; logs showed
+    request-queue shedding. The validation Loki query hit its 20-line limit.
+- Calibration evidence: `scenarios/calibration-20261126T083946Z.json`.
+  Validation evidence: `scenarios/validation-*.json`.
+- Loaded minikube image config digests (matching BuildKit config digests):
+  - v1 `11a76e1026318a0d5f26313808c5df359f93c6a51c7c128de8f9a04c71849fd6`
+  - v1b `a48631c0ab38da91d678ccbf3c8388daf7c811e9c6fad870dde16739b65fa618`
+  - v2 `c4bcad65e670200620eff8ada698ef33ef4e4dbe5220753f3adaf88e0255a0df`
+  - v3 `1d1e4b3f26afefc9a155664567b58374d91e468bff3c2dd312e691d372329ccb`
+  - v4 `c054e4a235951f1a9b8eb2c02962d8fc80002651f75f94ee326530185a6063f3`
+  - v5 `9fa46ffa8926c4d9633835ceedee544c309e2398da2654d35688d0c9d813074b`
+  - v6 `327f038ab2c28f310f8a735fd2772f185f4bddfd0e299c7c0e7f7211a2708b5b`
+- Scenario modules pass Python compilation; summarizer helpers and a synthetic
+  end-to-end summary passed. No full 11-scenario run has been started: each
+  scenario requires more than ten minutes for the frozen baseline, observation,
+  and restoration periods, so launching the current one-command runner would
+  violate the command-duration limit. `run_scenario.py` and `run_all.py` remain
+  unverified against a complete live scenario.
+
+## 2026-11-27 Staged live 11-scenario completion
+
+- Added `scenarios/run_staged.py` and converted `scenarios/run_all.py` into a
+  planner for one bounded, resumable stage at a time. Baseline segments are
+  capped at seven minutes. Trigger, observation, capture, and restore remain
+  separate invocations to preserve the per-command ten-minute limit.
+- Ran the seeded 11-scenario sequence through the staged runner. Complete runs:
+  D1, D2, D3, D4, D5, H1, I1, I2, I3, I4, and I5.
+- Key staged measurements:
+  - D1: +3m 22.50% errors; +5m 31.01% errors; 1.18x baseline traffic.
+  - D2: +3m 48.20% errors; +5m 52.38% errors.
+  - D3: 0% errors with p95 4.875s at +3m and +5m.
+  - D4: 4 restarts; no HTTP 500 signal.
+  - D5: 28.99%/+3m and 30.30%/+5m errors with p95 4.5687s/4.5875s.
+  - H1: 0% errors and p95 0.7375s at +3m and +5m; no restarts.
+  - I1: 100% HTTP 500 errors at +3m/+5m; dependency and timeout log evidence.
+  - I2: 100% HTTP 500 errors at +3m/+5m after the innocent v1b rollout.
+  - I3: 22.34%/+3m and 24.85%/+5m errors; 4.53x-4.63x traffic.
+  - I4: fresh rerun resulted in 26.14%/+3m and 27.70%/+5m errors;
+    4.69x-4.72x traffic after innocent v1b.
+  - I5: 100% HTTP 500 errors at +3m/+5m in the soon-after-rollout case.
+- The original I4 checkpoint at `I4-20261126T104848Z` was interrupted by
+  network loss and Minikube stopping. Its window could not be resumed, so it
+  was explicitly marked aborted/restored and rerun as a fresh complete checkpoint
+  at `I4-20261127T181341Z`. The incomplete checkpoint remains in the run
+  directory as historical evidence and is excluded from the complete-run result.
+- Final `scenarios/runs/summary.json` and `scenarios/runs/summary.md` contain
+  complete markers for all 11 IDs, no summary flags, and no Loki-truncated
+  slices. Final cluster restoration is v1 3/3, payment-db 1/1, and load-gen 1/1.
+
 ## 2026-11-26 Categorizer phrase-list pre-use freeze
 
 - Created `results/categorizer_phrases.txt` from general logging knowledge,

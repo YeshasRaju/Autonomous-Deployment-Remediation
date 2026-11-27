@@ -9,7 +9,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app.py .
+COPY app.py mock_db.py .
 
 # Promote the build arg to a runtime ENV so app.py can read it.
 ARG APP_VERSION
