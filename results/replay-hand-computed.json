@@ -1,0 +1,127 @@
+[
+  {
+    "scenario": "D1",
+    "offset": 3,
+    "raw_hand_computed": {
+      "error_rate": 27.65129217986616,
+      "p95": 0.7326801566501999,
+      "restarts": 0,
+      "request_ratio": 1.1320137389631302
+    },
+    "backend_features": {
+      "minutes_since_rollout": 3.0,
+      "error_rate_before_rollout_percent": 0.0,
+      "error_rate_now_percent": 27.65129217986616,
+      "error_rate_5m_percent": 13.284773465567918,
+      "error_onset_minutes_after_rollout": 0.407457967599233,
+      "request_rate_before_rollout": 1.926852323129499,
+      "request_rate_now": 2.1812233027356176,
+      "p95_latency_before_rollout_s": 0.7375,
+      "p95_latency_now_s": 0.7326801566501999,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "recent_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 300,
+        "other": 0
+      },
+      "data_quality_flags": [
+        "no_error_lines_while_errors"
+      ],
+      "rollout_happened": true
+    }
+  },
+  {
+    "scenario": "D4",
+    "offset": 5,
+    "raw_hand_computed": {
+      "error_rate": 0.0,
+      "p95": 0.7375,
+      "restarts": 4,
+      "request_ratio": 0.6139325496399178
+    },
+    "backend_features": {
+      "minutes_since_rollout": 5.0,
+      "error_rate_before_rollout_percent": 0.0,
+      "error_rate_now_percent": 0.0,
+      "error_rate_5m_percent": 0.0,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": 1.964136325610155,
+      "request_rate_now": 1.2058472222222223,
+      "p95_latency_before_rollout_s": 0.7375,
+      "p95_latency_now_s": 0.7375,
+      "pod_health": {
+        "ready": 0,
+        "total": 3,
+        "max_restart_count": 4,
+        "recent_restart_count": 4,
+        "last_state_reasons": [
+          "OOMKilled",
+          "OOMKilled",
+          "OOMKilled"
+        ]
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 258,
+        "other": 42
+      },
+      "data_quality_flags": [],
+      "rollout_happened": true
+    }
+  },
+  {
+    "scenario": "I1",
+    "offset": 3,
+    "raw_hand_computed": {
+      "error_rate": 100.0,
+      "p95": 1.8104157559206626,
+      "restarts": 0,
+      "request_ratio": null
+    },
+    "backend_features": {
+      "minutes_since_rollout": null,
+      "error_rate_before_rollout_percent": null,
+      "error_rate_now_percent": 100.0,
+      "error_rate_5m_percent": 43.302213576138,
+      "error_onset_minutes_after_rollout": null,
+      "request_rate_before_rollout": null,
+      "request_rate_now": 3.2351872046528536,
+      "p95_latency_before_rollout_s": null,
+      "p95_latency_now_s": 1.8104157559206626,
+      "pod_health": {
+        "ready": 3,
+        "total": 3,
+        "max_restart_count": 0,
+        "recent_restart_count": 0,
+        "last_state_reasons": []
+      },
+      "log_categories": {
+        "dependency_unreachable": 0,
+        "timeout": 0,
+        "oom": 0,
+        "exception": 0,
+        "config": 0,
+        "access_log": 300,
+        "other": 0
+      },
+      "data_quality_flags": [
+        "no_error_lines_while_errors"
+      ],
+      "rollout_happened": false
+    }
+  }
+]

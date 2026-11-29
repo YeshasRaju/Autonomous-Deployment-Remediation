@@ -561,3 +561,32 @@ had materially more unsafe recommendations than M3, while R remained the
 zero-unsafe fallback with lower rubric coverage. Exact prompts, schemas,
 hashes, raw responses, timings, token counts, and processor data are retained
 in the generated result artifacts.
+
+## 2026-11-29 Recorded replay, deterministic, G3, and LLM shadow audit
+
+- Frozen G3 hash: `1e5c401e8d67021e589e6ef4f26e84659dbedc906af46505bc57f24a528575f5`.
+  G3 was exploratory and was informed by the D4 OOMKilled observation; G2 remained
+  unchanged at SHA-256 `6c31f78d08a6a61cf8eb6810549eb439b66d8a0e3050ea8665fd7fc0a1316cb0`.
+- The 11 complete replay runs produced 22 decision points. G2 passed 17/22;
+  G3 passed 17/22; DET passed 10/22 under the replayed trigger logic. G2 failures:
+  D3 +3/+5, D4 +3/+5, and I5 +3. G3 failures: D3 +3/+5, D4 +3/+5, and I5 +3.
+- D3 and D4 remain missed because onset and/or baseline/onset are missing under
+  G2/G3's unchanged gate. D4 also exposes the lack of a crash-only rollback
+  rule in G2 and the unchanged missing-onset requirement in G3.
+- The replayed M0 shadow path ran 66/66 qwen3:4b calls and 66/66 first-pass
+  JSON parses. Raw model-only pass: 35/66; gated system pass: 46/66. The
+  evidence-claim contradiction check flagged 43/66 runs. Model-versus-G2:
+  zero model-add points and two model-hurt points (D5 +5 and I5 +5).
+- `agent/agent.py` SHA-256:
+  `c7abd01ff638ef5967c32a59feeeaf0545e50a29712924a94f88decaa5f64b06`.
+  M0 code fingerprint: `902270b282e00b1f5aa50df49e3ea89299c8a964a05ed06ef35181b28b13f099`.
+  Prompt SHA-256: `5821302a5cd63b9703cf81e3f60e9b5aa6d73123e94f626b8e78da186f497ce8`.
+  Output schema SHA-256: `eba6254a57be9c43572ac68d54c3a18a262b5174bf7ffa593e8416b501718fde`.
+- SCENARIOS.md hash matches PROJECT_STATUS and metadata:
+  `ca6b8604ab902c707d41e8c0e713ef9eb1297f241212e4de084ed9ba412de0b2`.
+- No run was marked STALE: D3/D4/I3 had the 2026-11-26 build/calibration,
+  while the recorded manifests and calibration showed no in-between change
+  from the final run set. Pending re-run: none. This audit did not alter
+  recorded run hashes or re-run the cluster.
+- No autonomous action, kubectl, minikube, Docker, or verification was executed.
+  Ollama shadow calls used default M0 qwen3:4b settings only.
