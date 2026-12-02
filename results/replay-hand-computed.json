@@ -29,14 +29,14 @@
         "dependency_unreachable": 0,
         "timeout": 0,
         "oom": 0,
-        "exception": 0,
+        "exception": 75,
         "config": 0,
-        "access_log": 300,
-        "other": 0
+        "access_log": 104,
+        "other": 121
       },
-      "data_quality_flags": [
-        "no_error_lines_while_errors"
-      ],
+      "data_quality_flags": [],
+      "symptom_onset_minutes_after_rollout": 0.657457967599233,
+      "symptom_onset_fallback": false,
       "rollout_happened": true
     }
   },
@@ -80,6 +80,8 @@
         "other": 42
       },
       "data_quality_flags": [],
+      "symptom_onset_minutes_after_rollout": 0.7120373487472534,
+      "symptom_onset_fallback": false,
       "rollout_happened": true
     }
   },
@@ -110,17 +112,17 @@
         "last_state_reasons": []
       },
       "log_categories": {
-        "dependency_unreachable": 0,
-        "timeout": 0,
+        "dependency_unreachable": 109,
+        "timeout": 12,
         "oom": 0,
         "exception": 0,
         "config": 0,
-        "access_log": 300,
-        "other": 0
+        "access_log": 58,
+        "other": 121
       },
-      "data_quality_flags": [
-        "no_error_lines_while_errors"
-      ],
+      "data_quality_flags": [],
+      "symptom_onset_minutes_after_rollout": null,
+      "symptom_onset_fallback": false,
       "rollout_happened": false
     }
   }

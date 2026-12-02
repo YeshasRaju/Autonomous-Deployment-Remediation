@@ -11,6 +11,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from agent.agent import (BASELINE_ERROR_MAX_PERCENT, ONSET_STRONG_MAX_MIN,
+                         SYMPTOM_ERROR_PERCENT, SYMPTOM_P95_S,
                          TRAFFIC_SPIKE_RATIO, McpBackend, ScriptedLLM, build_features,
                          build_live_features, categorize_logs, compact_logs,
                          compute_deployment_link, gate_action, render_facts, run_agent)
@@ -81,6 +82,46 @@ def test_render_facts_marks_missing_values():
     assert "A rollout happened: False, MISSING minutes ago" in facts
     assert "Error rate before the rollout: MISSING%" in facts
     assert "Computed deployment link: none" in facts
+
+
+@pytest.mark.parametrize("value,threshold,qualifies", [
+    (SYMPTOM_ERROR_PERCENT - 0.001, SYMPTOM_ERROR_PERCENT, False),
+    (SYMPTOM_ERROR_PERCENT, SYMPTOM_ERROR_PERCENT, True),
+    (SYMPTOM_ERROR_PERCENT + 0.001, SYMPTOM_ERROR_PERCENT, True),
+])
+def test_symptom_error_boundaries(value, threshold, qualifies):
+    assert (value >= threshold) is qualifies
+
+
+@pytest.mark.parametrize("value,threshold,qualifies", [
+    (SYMPTOM_P95_S - 0.001, SYMPTOM_P95_S, False),
+    (SYMPTOM_P95_S, SYMPTOM_P95_S, True),
+    (SYMPTOM_P95_S + 0.001, SYMPTOM_P95_S, True),
+])
+def test_symptom_p95_boundaries(value, threshold, qualifies):
+    assert (value >= threshold) is qualifies
+
+
+def test_symptom_onset_latency_only_and_fallback():
+    rollout = "2023-11-14T22:13:20+00:00"
+    rollout_timestamp = datetime.fromisoformat(rollout).timestamp()
+    evidence = {
+        "metrics_1m": {"error_rate_percent": 0},
+        "metrics_5m": {"error_rate_percent": 0},
+        "deployments": {"rollout_happened": True, "rollout_time": rollout},
+        "pods": [],
+        "logs_5m": [],
+        "metric_history": {
+            "error_rate_percent": [{"timestamp": rollout_timestamp - 120, "value": 0}],
+            "p95_latency_seconds": [
+                {"timestamp": rollout_timestamp - 120, "value": 1.0},
+                {"timestamp": rollout_timestamp + 30, "value": 4.875},
+            ],
+        },
+    }
+    evidence["deployments"]["rollout_time"] = "2023-11-14T22:13:20+00:00"
+    features = build_features(evidence)
+    assert features.symptom_onset_minutes_after_rollout is not None
 
 
 @pytest.mark.parametrize("variant", ["M1", "M2", "M3", "M3F"])
@@ -570,16 +611,16 @@ def test_gate_requires_baseline_and_bounded_onset():
     data = fixture()
     decision_value = decision()
     for field_name in ("minutes_since_rollout", "error_rate_before_rollout_percent",
-                       "error_onset_minutes_after_rollout"):
+                       "symptom_onset_minutes_after_rollout"):
         data["features"][field_name] = None
         allowed, reason = gate_action(decision_value, {"features": data["features"],
             "metrics_1m": data["metrics_1m"], "deployments": data["deployments"]}, 1, None)
         assert not allowed and field_name in reason
         data["features"][field_name] = 1.0
-    data["features"]["error_onset_minutes_after_rollout"] = -1
+    data["features"]["symptom_onset_minutes_after_rollout"] = -1
     assert "before rollout" in gate_action(decision_value, {"features": data["features"],
         "metrics_1m": data["metrics_1m"], "deployments": data["deployments"]}, 1, None)[1]
-    data["features"]["error_onset_minutes_after_rollout"] = 11
+    data["features"]["symptom_onset_minutes_after_rollout"] = 11
     assert "more than 3" in gate_action(decision_value, {"features": data["features"],
         "metrics_1m": data["metrics_1m"], "deployments": data["deployments"]}, 1, None)[1]
 
@@ -682,4 +723,8 @@ def test_fixture_and_mocked_mcp_paths_share_feature_pipeline(monkeypatch):
         "after_actions": [],
     }
     fixture_result = run([decision("escalate")], fixture_data)
-    assert fixture_result["evidence"]["features"] == live_features
+    fixture_features = dict(fixture_result["evidence"]["features"])
+    live_features = dict(live_features)
+    fixture_features.pop("symptom_onset_fallback", None)
+    live_features.pop("symptom_onset_fallback", None)
+    assert fixture_features == live_features

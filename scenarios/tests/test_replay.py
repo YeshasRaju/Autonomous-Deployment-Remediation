@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from pathlib import Path
 
 import pytest
 
-from scenarios.replay.backend import ReplayBackend
+from scenarios.replay.backend import ReplayBackend, parse_time
 from scenarios.replay.gate_g3 import evaluate_gate_g3, pod_crash_unhealthy
 
 
@@ -71,3 +72,35 @@ def test_g3_two_restarts_older_than_fifteen_minutes() -> None:
         "data_quality_flags": ["restart_timing_unavailable"],
     }
     assert not pod_crash_unhealthy(features)
+
+
+def test_replay_newest_logs_backward_merge_and_cap(tmp_path: Path) -> None:
+    run = tmp_path
+    run.mkdir(exist_ok=True)
+    (run / "metadata.json").write_text(json.dumps({}), encoding="utf-8")
+    (run / "prometheus.json").write_text(json.dumps({"queries": {}}), encoding="utf-8")
+    (run / "loki.jsonl").write_text(
+        "".join(
+            json.dumps({
+                "timestamp_ns": 1_700_000_000_000_000_000 + i,
+                "line": "error line" if i >= 1960 else f"access {i}",
+            }) + "\n"
+            for i in range(2000)
+        ),
+        encoding="utf-8",
+    )
+    backend = ReplayBackend(run, "2023-11-14T22:13:21+00:00")
+    # A five-minute window is guaranteed to include synthetic entries here.
+    backend.decision_time = parse_time("2023-11-14T22:13:21+00:00")
+    lines = asyncio.run(backend.call(
+        "get_recent_logs",
+        {"service": "payment-service", "minutes": 5, "limit": 300},
+    ))
+    assert len(lines) == 300
+    assert sum(line.startswith("error") for line in lines) == 40
+
+
+def test_source_log_retrieval_has_no_positive_keyword_filter() -> None:
+    server = (ROOT / "mcp-server" / "server.py").read_text(encoding="utf-8")
+    assert '"direction": "backward"' in server
+    assert "|=" not in server

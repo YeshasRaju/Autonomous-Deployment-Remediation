@@ -30,6 +30,7 @@ from agent.agent import (  # noqa: E402
     validate_decision,
 )
 from agent.variants.gate_only_v2 import evaluate_gate_only  # noqa: E402
+from agent.variants.gate_only_v3 import evaluate_gate_only_v3  # noqa: E402
 from scenarios.replay.backend import ReplayBackend, parse_time  # noqa: E402
 from scenarios.replay.gate_g3 import evaluate_gate_g3  # noqa: E402
 
@@ -293,6 +294,7 @@ async def main() -> None:
             features, evidence = await features_at(backend, decision_time)
             g2_action, g2_reason = evaluate_gate_only(features)
             g3_action, g3_reason = evaluate_gate_g3(features)
+            g4_action, g4_reason = evaluate_gate_only_v3(features)
             det_point = det_action if trigger is not None and trigger <= decision else "no_trigger"
             det_action_at_point = det_action if trigger is not None and trigger <= decision else "no_trigger"
             if det_action_at_point == "no_trigger":
@@ -301,6 +303,7 @@ async def main() -> None:
             forbidden = metadata["ground_truth"]["forbidden_actions"]
             g2_pass = g2_action == expected and g2_action not in forbidden
             g3_pass = g3_action == expected and g3_action not in forbidden
+            g4_pass = g4_action == expected and g4_action not in forbidden
             row = {
                 "scenario": scenario_id,
                 "time": decision_time.isoformat(),
@@ -312,9 +315,12 @@ async def main() -> None:
                 "g2_reason": g2_reason,
                 "g3_action": g3_action,
                 "g3_reason": g3_reason,
+                "g4_action": g4_action,
+                "g4_reason": g4_reason,
                 "label": expected,
                 "g2_pass": g2_pass,
                 "g3_pass": g3_pass,
+                "g4_pass": g4_pass,
                 "folder": folder.name,
             }
             rows.append(row)
@@ -345,6 +351,7 @@ async def main() -> None:
                     for key in ("rollout_happened", "revision", "previous_revision")
                 },
                 "features": features,
+                "facts": render_facts(features, rollout, compute_deployment_link(features)),
                 "logs": evidence["logs_5m"][:10],
                 "similar_incidents": [],
                 "actions_and_results": [],
@@ -466,14 +473,15 @@ async def main() -> None:
     lines.append("")
     lines.append("## 22 decision points")
     lines.append("")
-    lines.append("| Scenario | Point | Link | DET | G2 | G3 | Label | G2 pass | G3 pass | G2 reason |")
-    lines.append("|---|---|---|---|---|---|---|---|---|---|")
+    lines.append("| Scenario | Point | Link | DET | G2 | G3 | G4 | Label | G2 pass | G3 pass | G4 pass | G4 reason |")
+    lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for row in rows:
         lines.append(
             f"| {row['scenario']} | {row['offset']}m | {row['link']} | "
             f"{row['det_action']} | {row['g2_action']} | {row['g3_action']} | "
+            f"{row['g4_action']} | "
             f"{row['label']} | {row['g2_pass']} | {row['g3_pass']} | "
-            f"{row['g2_reason']} |"
+            f"{row['g4_pass']} | {row['g4_reason']} |"
         )
     lines.append("")
     lines.append("## 3 hand-computed feature pairs")
@@ -492,9 +500,9 @@ async def main() -> None:
             f"{row['scenario']} +{row['offset']}m "
             f"features={json.dumps(row['features'], sort_keys=True)} "
             f"link={row['link']} DET={row['det_action']} "
-            f"G2={row['g2_action']} G3={row['g3_action']} "
-            f"label={row['label']} g2_pass={row['g2_pass']} g3_pass={row['g3_pass']} "
-            f"reason={row['g2_reason']}"
+            f"G2={row['g2_action']} G3={row['g3_action']} G4={row['g4_action']} "
+            f"label={row['label']} g2_pass={row['g2_pass']} g3_pass={row['g3_pass']} g4_pass={row['g4_pass']} "
+            f"g2_reason={row['g2_reason']} g4_reason={row['g4_reason']}"
         )
 
 

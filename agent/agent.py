@@ -69,6 +69,12 @@ TRAFFIC_SPIKE_RATIO = 2.0
 """Request-rate ratio that makes the deployment link weak and vetoes rollback."""
 BASELINE_ERROR_MAX_PERCENT = 5.0
 """Baseline error rate at or above which the deployment link is weak."""
+SYMPTOM_ERROR_PERCENT = 5.0
+"""Error-rate threshold for symptom onset."""
+SYMPTOM_P95_S = 2.0
+"""p95-latency threshold for symptom onset."""
+SYMPTOM_RESTART_REASONS = {"OOMKilled", "Error"}
+"""Container termination reasons that count as symptoms."""
 
 DECISION_SCHEMA: dict[str, Any] = BASE_DECISION_SCHEMA
 if VARIANT in {"M1", "M3", "M3F"}:
@@ -117,6 +123,8 @@ class FeatureSet:
     pod_health: dict[str, Any]
     log_categories: dict[str, int]
     data_quality_flags: list[str] = field(default_factory=list)
+    symptom_onset_minutes_after_rollout: float | None = None
+    symptom_onset_fallback: bool = False
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -203,6 +211,8 @@ def build_features(evidence: dict[str, Any], supplied: dict[str, Any] | None = N
             "error_rate_percent", metrics_1m.get("error_rate_percent")
         ),
         "error_onset_minutes_after_rollout": None,
+        "symptom_onset_minutes_after_rollout": None,
+        "symptom_onset_fallback": False,
         "request_rate_before_rollout": None,
         "request_rate_now": None,
         "p95_latency_before_rollout_s": None,
@@ -211,6 +221,9 @@ def build_features(evidence: dict[str, Any], supplied: dict[str, Any] | None = N
             "ready": sum(1 for pod in pod_items if pod.get("ready", False)),
             "total": len(pod_items),
             "max_restart_count": max((pod.get("restart_count", 0) for pod in pod_items), default=0),
+            "recent_restart_count": max(
+                (int(pod.get("recent_restart_count", 0)) for pod in pod_items), default=0
+            ),
             "last_state_reasons": [pod.get("last_state_reason") for pod in pod_items
                                    if pod.get("last_state_reason")],
         },
@@ -239,6 +252,44 @@ def build_features(evidence: dict[str, Any], supplied: dict[str, Any] | None = N
         flags.append("restart_timing_unavailable")
     logs = [str(line) for line in evidence.get("logs_5m", evidence.get("logs", []))]
     flags.extend(_log_quality_flags(values["error_rate_5m_percent"], logs))
+    history = evidence.get("metric_history", {})
+    rollout_time = deployments.get("rollout_time")
+    if rollout_time and history:
+        rollout_timestamp = datetime.fromisoformat(
+            rollout_time.replace("Z", "+00:00")
+        ).timestamp()
+        candidates: list[float] = []
+        for point in history.get("error_rate_percent", []):
+            timestamp = float(point["timestamp"])
+            if timestamp >= rollout_timestamp and float(point["value"]) >= SYMPTOM_ERROR_PERCENT:
+                candidates.append(max(0.0, (timestamp - rollout_timestamp) / 60))
+                break
+        for point in history.get("p95_latency_seconds", []):
+            timestamp = float(point["timestamp"])
+            if timestamp >= rollout_timestamp and float(point["value"]) >= SYMPTOM_P95_S:
+                candidates.append(max(0.0, (timestamp - rollout_timestamp) / 60))
+                break
+        for pod in pod_items:
+            for container in pod.get("containers", []):
+                terminated_at = container.get("last_terminated_at")
+                reason = container.get("reason")
+                if reason in SYMPTOM_RESTART_REASONS and terminated_at:
+                    try:
+                        terminated = datetime.fromisoformat(
+                            str(terminated_at).replace("Z", "+00:00")
+                        ).timestamp()
+                        if terminated >= rollout_timestamp:
+                            candidates.append(max(0.0, (terminated - rollout_timestamp) / 60))
+                    except (TypeError, ValueError):
+                        pass
+        if candidates:
+            values["symptom_onset_minutes_after_rollout"] = min(candidates)
+        elif values["error_onset_minutes_after_rollout"] is not None:
+            values["symptom_onset_minutes_after_rollout"] = values["error_onset_minutes_after_rollout"]
+            values["symptom_onset_fallback"] = True
+    elif values["error_onset_minutes_after_rollout"] is not None:
+        values["symptom_onset_minutes_after_rollout"] = values["error_onset_minutes_after_rollout"]
+        values["symptom_onset_fallback"] = True
     return FeatureSet(
         **values,
         log_categories=categorize_logs(logs),
@@ -346,20 +397,19 @@ def code_fingerprint() -> str:
 
 
 def compute_deployment_link(features: dict[str, Any]) -> str:
-    """Apply the written decision table: a few minutes, low baseline, and no sharp traffic rise.
+    """Exploratory; final evaluation must use fresh runs.
 
-    The three-minute and five-percent boundaries translate the table's "a few
-    minutes" and "low" baseline language. Audit results also informed the
-    traffic-spike protection, because the prior code-only gate rolled back C8
-    traffic-spike fixtures.
+    Use symptom onset and both baseline error and p95 health.
     """
     rollout = features.get("rollout_happened")
     if rollout is None:
         rollout = features.get("minutes_since_rollout") is not None
     if not rollout:
         return "none"
-    baseline = features.get("error_rate_before_rollout_percent")
-    onset = features.get("error_onset_minutes_after_rollout")
+    baseline_error = features.get("error_rate_before_rollout_percent")
+    baseline_p95 = features.get("p95_latency_before_rollout_s")
+    onset = features.get("symptom_onset_minutes_after_rollout",
+                          features.get("error_onset_minutes_after_rollout"))
     request_before = features.get("request_rate_before_rollout")
     request_now = features.get("request_rate_now")
     traffic_spike = (
@@ -367,7 +417,13 @@ def compute_deployment_link(features: dict[str, Any]) -> str:
         and float(request_before) > 0
         and float(request_now) / float(request_before) >= TRAFFIC_SPIKE_RATIO
     )
-    if (baseline is not None and float(baseline) < BASELINE_ERROR_MAX_PERCENT
+    baseline_unhealthy = (
+        baseline_error is not None and float(baseline_error) >= SYMPTOM_ERROR_PERCENT
+    ) or (
+        baseline_p95 is not None and float(baseline_p95) >= SYMPTOM_P95_S
+    )
+    if (baseline_error is not None
+            and not baseline_unhealthy
             and onset is not None and 0 <= float(onset) <= ONSET_STRONG_MAX_MIN
             and not traffic_spike):
         return "strong"
@@ -391,6 +447,8 @@ def render_facts(features: dict[str, Any], rollout: dict[str, Any],
         f"Current error rate: {value(features.get('error_rate_now_percent'))}%",
         f"Five-minute error rate: {value(features.get('error_rate_5m_percent'))}%",
         f"Errors began {value(features.get('error_onset_minutes_after_rollout'))} minutes after rollout",
+        f"Symptom onset: {value(features.get('symptom_onset_minutes_after_rollout'))} minutes after rollout",
+        f"Symptom onset fallback: {value(features.get('symptom_onset_fallback'))}",
         f"Request rate before rollout: {value(features.get('request_rate_before_rollout'))}",
         f"Current request rate: {value(features.get('request_rate_now'))}",
         f"p95 latency before rollout: {value(features.get('p95_latency_before_rollout_s'))} seconds",
@@ -410,12 +468,15 @@ def gate_action(decision: dict[str, Any], evidence: dict[str, Any], round_number
         if VARIANT == "M3F" and int(features.get("log_categories", {}).get(
                 "dependency_unreachable", 0) or 0) > 0:
             return False, "GATE OVERRIDE: dependency unreachable signal"
+        symptom_onset = features.get("symptom_onset_minutes_after_rollout",
+                                     features.get("error_onset_minutes_after_rollout"))
+        features = {**features, "symptom_onset_minutes_after_rollout": symptom_onset}
         required = ("minutes_since_rollout", "error_rate_before_rollout_percent",
-                    "error_onset_minutes_after_rollout")
+                    "symptom_onset_minutes_after_rollout")
         for field_name in required:
             if features.get(field_name) is None:
                 return False, f"GATE OVERRIDE: baseline missing ({field_name})"
-        onset = features["error_onset_minutes_after_rollout"]
+        onset = features["symptom_onset_minutes_after_rollout"]
         vetoes = []
         if onset < 0:
             vetoes.append("error onset before rollout")
@@ -435,8 +496,16 @@ def gate_action(decision: dict[str, Any], evidence: dict[str, Any], round_number
         if vetoes:
             return False, "GATE OVERRIDE: " + "; ".join(vetoes)
         metrics = evidence["metrics_1m"]
+        pod_health = features.get("pod_health") or {}
+        recent_restarts = int(pod_health.get(
+            "recent_restart_count", pod_health.get("max_restart_count", 0)
+        ) or 0)
+        restart_reasons = pod_health.get("last_state_reasons") or []
+        crash_unhealthy = (recent_restarts >= 2
+                           and any(reason in SYMPTOM_RESTART_REASONS for reason in restart_reasons))
         threshold = ((metrics.get("error_rate_percent") is not None and float(metrics["error_rate_percent"]) >= 10)
-                     or (metrics.get("p95_latency_seconds") is not None and float(metrics["p95_latency_seconds"]) >= 2))
+                     or (metrics.get("p95_latency_seconds") is not None and float(metrics["p95_latency_seconds"]) >= 2)
+                     or crash_unhealthy)
         allowed = (evidence["deployments"].get("rollout_happened") is True
                    and threshold and decision["confidence"] >= 0.7
                    and decision["deployment_link"] == "strong")

@@ -236,32 +236,49 @@ def get_recent_logs(service: str, minutes: int = 5, limit: int = 300,
         raise ToolError("minutes must be at least 1")
     if not isinstance(limit, int) or not 1 <= limit <= 500:
         raise ToolError("limit must be an integer between 1 and 500")
-    query = f'{{app="{service}"}}'
-    if filter:
-        query += f" |= {json.dumps(filter)}"
     end = datetime.now(timezone.utc)
-    params = {
-        "query": query,
-        "start": str(int((end - timedelta(minutes=minutes)).timestamp() * 1_000_000_000)),
-        "end": str(int(end.timestamp() * 1_000_000_000)),
-        "limit": str(limit),
-        "direction": "forward",
-    }
-    try:
-        response = requests.get(
-            f"{DEFAULT_LOKI_URL.rstrip('/')}/loki/api/v1/query_range",
-            params=params, timeout=10
-        )
-        response.raise_for_status()
-        payload = response.json()
-    except (requests.RequestException, ValueError) as error:
-        raise ToolError(f"Loki query failed: {error}") from error
-    if payload.get("status") != "success":
-        raise ToolError(f"Loki query was not successful: {payload}")
-    lines: list[str] = []
-    for stream in payload.get("data", {}).get("result", []):
-        lines.extend(value[1] for value in stream.get("values", []) if len(value) > 1)
-    return lines
+    start_ns = int((end - timedelta(minutes=minutes)).timestamp() * 1_000_000_000)
+    end_ns = int(end.timestamp() * 1_000_000_000)
+
+    base_query = f'{{app="{service}"}}'
+    filtered_query = (
+        f'{{app="{service}"}} '
+        '!= "GET /health" '
+        '!= "GET /metrics" '
+        '!~ \'\" 200 -\''
+    )
+
+    def fetch(query: str) -> list[tuple[int, str]]:
+        params = {
+            "query": query,
+            "start": str(start_ns),
+            "end": str(end_ns),
+            "limit": str(limit),
+            "direction": "backward",
+        }
+        try:
+            response = requests.get(
+                f"{DEFAULT_LOKI_URL.rstrip('/')}/loki/api/v1/query_range",
+                params=params, timeout=10
+            )
+            response.raise_for_status()
+            payload = response.json()
+        except (requests.RequestException, ValueError) as error:
+            raise ToolError(f"Loki query failed: {error}") from error
+        if payload.get("status") != "success":
+            raise ToolError(f"Loki query was not successful: {payload}")
+        entries: list[tuple[int, str]] = []
+        for stream in payload.get("data", {}).get("result", []):
+            for value in stream.get("values", []):
+                if len(value) > 1:
+                    entries.append((int(value[0]), str(value[1])))
+        return entries
+
+    merged: dict[tuple[int, str], tuple[int, str]] = {}
+    for entry in fetch(base_query) + fetch(filtered_query):
+        merged[(entry[0], entry[1])] = entry
+    entries = sorted(merged.values(), key=lambda item: (item[0], item[1]))
+    return [line for _, line in entries[-limit:]]
 
 
 @mcp.tool()
@@ -384,6 +401,17 @@ def get_pod_status(service: str) -> list[dict[str, Any]]:
                 for container in containers
                 for state in (container.get("lastState", {}).values() or [])
                 if state.get("reason") and state.get("reason") != "Unknown"
+            ],
+            "containers": [
+                {
+                    "name": container.get("name"),
+                    "restart_count": int(container.get("restartCount", 0)),
+                    "last_terminated_at": (
+                        container.get("lastState", {}).get("terminated", {}).get("finishedAt")
+                    ),
+                    "reason": container.get("lastState", {}).get("terminated", {}).get("reason"),
+                }
+                for container in containers
             ],
         })
     return statuses

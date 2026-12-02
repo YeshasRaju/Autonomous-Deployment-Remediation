@@ -5,6 +5,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from agent.agent import SYMPTOM_RESTART_REASONS
+
 
 def parse_time(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -134,16 +136,27 @@ class ReplayBackend:
             end = self.decision_time
             start_ns = int((end - timedelta(minutes=minutes)).timestamp() * 1e9)
             end_ns = int(end.timestamp() * 1e9)
-            lines = []
+            entries: list[tuple[int, str]] = []
             for raw in (self.folder / "loki.jsonl").read_text(encoding="utf-8").splitlines():
                 if not raw.strip():
                     continue
                 row = json.loads(raw)
                 timestamp_ns = int(row["timestamp_ns"])
                 if start_ns <= timestamp_ns <= end_ns:
-                    lines.append(row["line"])
-            direction = "forward"
-            return list(lines[:limit]) if direction == "forward" else list(reversed(lines[-limit:]))
+                    entries.append((timestamp_ns, str(row["line"])))
+            base = sorted(entries, key=lambda item: (item[0], item[1]))
+            base = base[-limit:]
+            excluded = (
+                lambda line: "GET /health" in line
+                or "GET /metrics" in line
+                or '" 200 -' in line
+            )
+            filtered = [entry for entry in entries if not excluded(entry[1])]
+            filtered = sorted(filtered, key=lambda item: (item[0], item[1]))[-limit:]
+            merged = {(timestamp, line): (timestamp, line)
+                      for timestamp, line in base + filtered}
+            chronological = sorted(merged.values(), key=lambda item: (item[0], item[1]))
+            return [line for _, line in chronological[-limit:]]
         if name == "get_pod_status":
             snapshot = self._latest_pods()
             items = self._pod_items(snapshot)
@@ -157,6 +170,31 @@ class ReplayBackend:
                 restart_count = max((int(c.get("restartCount", 0)) for c in containers), default=0)
                 recent_count = 0
                 reasons = []
+                earliest_terminated: dict[str, tuple[datetime, str]] = {}
+                for raw in (self.folder / "pods.jsonl").read_text(encoding="utf-8").splitlines():
+                    if not raw.strip():
+                        continue
+                    snapshot = json.loads(raw)
+                    captured = parse_time(snapshot["captured_at"])
+                    if captured > self.decision_time:
+                        continue
+                    for snapshot_pod in self._pod_items(snapshot):
+                        labels = snapshot_pod.get("metadata", {}).get("labels", {})
+                        if labels.get("app") != "payment-service":
+                            continue
+                        for snapshot_container in snapshot_pod.get("status", {}).get("containerStatuses", []):
+                            terminated = snapshot_container.get("lastState", {}).get("terminated")
+                            if not isinstance(terminated, dict) or not terminated.get("finishedAt"):
+                                continue
+                            try:
+                                finished = parse_time(terminated["finishedAt"])
+                            except (TypeError, ValueError):
+                                continue
+                            reason = terminated.get("reason")
+                            if reason in {"OOMKilled", "Error"}:
+                                previous = earliest_terminated.get(reason)
+                                if previous is None or finished < previous[0]:
+                                    earliest_terminated[reason] = (finished, reason)
                 for container in containers:
                     last = container.get("lastState", {}).get("terminated")
                     if isinstance(last, dict):
@@ -178,6 +216,31 @@ class ReplayBackend:
                     "restart_count": restart_count,
                     "recent_restart_count": recent_count,
                     "last_state_reasons": reasons,
+                    "containers": [
+                        {
+                            "name": container.get("name"),
+                            "restart_count": int(container.get("restartCount", 0)),
+                            "last_terminated_at": (
+                                min(
+                                    (
+                                        earliest_terminated[reason][0].isoformat()
+                                        for reason in SYMPTOM_RESTART_REASONS
+                                        if reason in earliest_terminated
+                                    ),
+                                    default=container.get("lastState", {}).get("terminated", {}).get("finishedAt"),
+                                )
+                            ),
+                            "reason": next(
+                                (
+                                    reason
+                                    for reason in SYMPTOM_RESTART_REASONS
+                                    if reason in earliest_terminated
+                                ),
+                                container.get("lastState", {}).get("terminated", {}).get("reason"),
+                            ),
+                        }
+                        for container in containers
+                    ],
                     "last_state_reason": reasons[-1] if reasons else None,
                     "image": next((c.get("image") for c in containers if c.get("image")), None),
                     "image_id": next((c.get("imageID") for c in containers if c.get("imageID")), None),

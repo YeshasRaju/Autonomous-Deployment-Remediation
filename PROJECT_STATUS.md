@@ -1,5 +1,39 @@
 # Project Status
 
+## 2026-11-29 Fixed-evidence replay, symptom onset, and G4 verification
+
+- Added newest-first Loki/replay log retrieval and kept the 300-line cap,
+  chronological ordering, deduplication, and probe/success access-line
+  exclusions. Mock-backed and source tests passed.
+- Added exploratory (fresh-run confirmation required) symptom onset for
+  error, p95 latency, and OOM/Error restart timestamps, plus baseline p95
+  and restart gates.
+- Pre-replay hashes:
+  - `agent/agent.py`: `54C94A2F800A31615A8F6669A37AC438AC857BA84751FC39D555E26B8D04D4F7`
+  - `agent/variants/gate_only_v3.py`: `E9891E9375B4F0C2EA1D88161995294741627E8C5A3C74FC564E72AA322C88A8`
+  - Frozen G2 remains `6C31F78D08A6A61CF8EB6810549EB439B66D8A0E3050EA8665FD7FC0A1316CB0`
+  - Frozen replay G3 remains `1E5C401E8D67021E589E6EF4F26E84659DBEDC906AF46505BC57F24A528575F5`
+- M0 fingerprint: `0b91bc6c782659ef1c2a388e030d3e93962e1525e6ccf9746331dd30a744f4fc`
+  (The captured replay record is the source of this value.)
+- Final targeted suite: `95 passed in 1.89s`.
+- Deterministic replay: G2 18/22, G3 18/22, G4 22/22. G4 fixes D3 and D4 and
+  keeps the 18 I/H/I log-veto cases correct. DET remains timing-sensitive.
+- M0 Ollama shadow replay completed 66/66 calls: model-only passes 36/66
+  (54.5%), gated system passes 47/66 (71.2%), and 17/22 decision points had
+  exact agreement among all 3 repeats. Evidence-claim flags affected 20 runs
+  (16 dependency citations with zero dependency lines; 4 healthy claims with
+  unhealthy metrics). G4 was right on all 22 replay points, so M0 had no
+  measured "model adds" and 19 "model hurts" gated runs.
+- M3F 66-run replay did not complete: the runner stalled beyond the bounded
+  wait and was stopped; no M3F pass counts or claimed fingerprint are
+  reported. Ollama was left loaded while stopped, and no real cluster actions
+  or new live faults were run.
+- Open issues: real cluster verification is required before remediation
+  is enabled; restart snapshot history and live pod termination timestamps
+  need confirmatory fresh data; the evidence-claim checker remains
+  incomplete because its recorded M0 claims do not include original quotes;
+  M3F and LLM result quality require a resumable rerun.
+
 ## 2026-11-26 Live-cluster scenario ground truth frozen
 
 - Created `scenarios/SCENARIOS.md` before changing application code or running
